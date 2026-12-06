@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-05T23:01:13.177996+00:00",
+  "last_updated": "2026-12-06T00:11:56.397090+00:00",
   "uob_prices_sgd": {
     "100g_cast_buy": 15397.0,
     "100g_cast_sell": 15774.0,
@@ -18,9 +18,9 @@
     "cross_validated": true
   },
   "usd_sgd_rate": {
-    "average": 1.2959,
+    "average": 1.2958,
     "sources": {
-      "exchangerate_api": 1.295319,
+      "exchangerate_api": 1.295252,
       "frankfurter": 1.2964
     },
     "source_count": 2,
@@ -35,9 +35,9 @@
   },
   "errors": {},
   "calculated": {
-    "spot_price_sgd_per_gram": 158.0,
-    "spot_price_sgd_per_kg": 157996.97,
-    "uob_1kg_premium_sgd": -4015.97,
+    "spot_price_sgd_per_gram": 157.99,
+    "spot_price_sgd_per_kg": 157992.89,
+    "uob_1kg_premium_sgd": -4011.89,
     "uob_1kg_premium_percent": -2.54,
     "uob_spread_sgd": -2919.0,
     "uob_spread_percent": -1.9
