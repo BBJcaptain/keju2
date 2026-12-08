@@ -41,7 +41,7 @@ NO_DATA = 'No Data'
 # XAUUSD=X is an OTC forex pair that continues updating on weekends.
 STALE_CONSEC_RUNS = 2  # flag stale after this many unchanged consecutive runs
 
-# Indicator time base. TIMID (Weldon, 2007, ch.34) is defined on DAILY bars: the 21 and 63 period
+# Indicator time base. Weldon's TIMID (Gold Trading Boot Camp, 2007, pp.255 to 257) works on daily and weekly input: the 21 and 63 period
 # ROC are one and three trading months, and EMA100 is about twenty trading weeks. Indicators are
 # therefore computed on one close per UTC trading day (Mon to Fri), never on raw scraper rows,
 # so they no longer drift when the scraper cadence changes (15 minutes in June, 97 in December).
@@ -400,8 +400,9 @@ def compute_technical_indicators(annual_csv_file, current_spot=None):
     EMA50, EMA100, SMA20/50/200, Bollinger 20 and ROC21/63 are measured in trading days whatever the
     scraper cadence. `current_spot` is the reading being fetched now and closes today's bar.
 
-    TIMID = Trend Identification & Momentum Indicator Derivative (Weldon, 2007, ch.34).
-    Five binary components scored 0/1; sum gives 0-5. Zone: 0-1 NO_TREND,
+    TIMID here is a Keju approximation. Weldon's own index is proprietary and is not published in the book
+    (Gold Trading Boot Camp, 2007, pp.255 to 257). The five yes or no components and the zone names below
+    are Keju's design, not Weldon's. Sum of the components gives 0-5. Zone: 0-1 NO_TREND,
     2 EMERGING, 3-4 DOMINANT, 5 EXTENDED. Score 5 is a warning to reduce, not add.
     """
     result = {}

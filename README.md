@@ -1,147 +1,145 @@
-# UOB Gold Prices Tracker
+# keju2 — UOB gold price collector and data store
 
-Automatically fetches UOB gold prices, spot gold prices from multiple sources, and USD/SGD exchange rates every 10 minutes using GitHub Actions.
+This public repository is the price feed behind the Keju Weldon dashboard (keju.eurocontrail.com) and the GSA Desk page. GitHub Actions runs a Python scraper that collects UOB gold quotes, spot gold, USD/SGD, correlated markets and technical indicators, then commits the result back here. The dashboard and the GSA monitor read the files from `raw.githubusercontent.com`.
 
-## Data Sources
+The repository is public on purpose, so a browser can fetch the data without a login or token. **Never put holdings, stops, capital or any secret in this repository.** Those live in the private `weldon-dashboard` repository.
 
-This script fetches from **5 reliable sources** with automatic averaging:
+Last documentation review: 8 Dec 2026.
 
-1. **UOB Cast 1kg Bar** - https://www.uobgroup.com/wsm/gold-silver
-2. **XAUUSD Spot** (TradingView) - https://www.tradingview.com/symbols/XAUUSD/
-3. **XAUUSD Spot** (CNBC) - https://www.cnbc.com/quotes/XAU=
-4. **USD/SGD** (CNBC) - https://www.cnbc.com/quotes/sgd=x
-5. **USD/SGD** (Yahoo Finance) - https://finance.yahoo.com/quote/SGD%3DX/
+## Repositories in this system
 
-Prices are **averaged** from multiple sources for accuracy.
+| Repository | Visibility | Role |
+|---|---|---|
+| `keju2` (this one) | public | Scraper, price data, indicators |
+| `weldon-dashboard` | private | The dashboard site, the GSA Desk page, the GSA monitor and ntfy alerts |
+| `keju-archive` | private | Data mining archive, written four times a day by the dashboard export workflow |
+| `Keju-Dashboard` | private | Not documented here |
 
-## Setup Instructions
+## What is collected
 
-1. **Create GitHub repository**
-   ```bash
-   # Create new repo at https://github.com/new
-   # Name: uob-gold-prices
-   # Make it PUBLIC (so OpenClaw can access without auth)
-   ```
+Defined in the header of `fetch_gold_prices.py`:
 
-2. **Upload files**
-   - Upload `fetch_gold_prices.py` to root
-   - Create folder `.github/workflows/`
-   - Upload `fetch-gold-prices.yml` to `.github/workflows/`
+1. UOB gold bar prices and the UOB Gold Savings Account (GSA) quote, from https://www.uobgroup.com/wsm/gold-silver
+2. Spot gold XAUUSD, source A: CNBC
+3. Spot gold XAUUSD, source B: GoldPrice.org, with GC=F as fallback
+4. USD/SGD and other currencies, source A: ExchangeRate-API
+5. USD/SGD, source B: Frankfurter (ECB data)
+6. Technical indicators computed from the CSV history (see below)
+7. Correlated assets (silver, VIX, DXY, S&P 500, oil, bitcoin, platinum) via yfinance
+8. US Treasury yields (3 month, 10 year, 30 year) via yfinance
+9. CFTC Disaggregated COT for COMEX gold, weekly, cached between releases
 
-3. **Enable GitHub Actions**
-   - Go to repository Settings > Actions > General
-   - Under "Workflow permissions", select "Read and write permissions"
-   - Click Save
+Spot and USD/SGD are averaged from the two sources. The `gold_cross_validated` and `forex_cross_validated` columns are true when at least two sources returned a price in that run. They do not test that the two prices agree. `spot_stale` is true when the spot average has not changed (within 0.01 US dollars) over the last several consecutive rows, which is typical outside market hours.
 
-4. **Trigger first run**
-   - Go to Actions tab
-   - Click "Fetch Gold Prices" workflow
-   - Click "Run workflow" button
-   - Wait 30 seconds
-   - Check for `gold_prices.json` in repository
+## When it runs
 
-## Access the data
+Four workflow files in `.github/workflows/` (`keju-data-scraper-a.yml` to `-d.yml`) each run once an hour, at minutes 07, 22, 37 and 52. Together that is a nominal 15 minute cadence. Each run pulls, runs `fetch_gold_prices.py`, and commits `gold_prices.json`, `history_2026.json` and `data/` if anything changed. Runs can also be started by hand (`workflow_dispatch`).
 
-The data is available at:
-```
-https://raw.githubusercontent.com/YOUR_USERNAME/uob-gold-prices/main/gold_prices.json
-```
+**GitHub's scheduler is not punctual and may skip runs.** Observed spacing between rows was about 15 minutes in June, a median of 67 minutes in November and 97 minutes in December 2026. Always check the `timestamp` of the newest row before trading on it. The GSA Desk treats a row older than 2 hours as too old to trade on.
 
-Replace `YOUR_USERNAME` with your GitHub username.
+`keju-data-scraper.yml` in the repository root is a stray single line file, not a working workflow. It is not read by GitHub Actions because it is outside `.github/workflows/`.
 
-## Data Structure
+## Files
 
-```json
-{
-  "last_updated": "2026-02-16T12:00:00Z",
-  "uob_prices_sgd": {
-    "1kg_cast_buy": 85420.00,
-    "1kg_cast_sell": 84820.00
-  },
-  "gold_spot_usd_per_oz": {
-    "average": 2850.50,
-    "sources": {
-      "tradingview": 2851.20,
-      "cnbc": 2849.80
-    },
-    "source_count": 2,
-    "source_names": ["TradingView", "CNBC"]
-  },
-  "usd_sgd_rate": {
-    "average": 1.3245,
-    "sources": {
-      "cnbc": 1.3243,
-      "yahoo": 1.3247
-    },
-    "source_count": 2,
-    "source_names": ["CNBC", "Yahoo"]
-  },
-  "calculated": {
-    "spot_price_sgd_per_gram": 121.45,
-    "spot_price_sgd_per_kg": 121450.00,
-    "uob_1kg_premium_sgd": 420.00,
-    "uob_1kg_premium_percent": 0.35,
-    "uob_spread_sgd": 600.00,
-    "uob_spread_percent": 0.70
-  },
-  "status": {
-    "uob_success": true,
-    "gold_spot_success": true,
-    "forex_success": true,
-    "all_sources_success": true
-  }
-}
-```
+| Path | Content |
+|---|---|
+| `gold_prices.json` | Latest reading only: UOB prices, spot, USD/SGD, calculated premiums and spreads, status and errors |
+| `history_2026.json` | Appended history for 2026 |
+| `data/YYYY-MM.csv` | One CSV per month, one row per scraper run |
+| `data/YYYY.csv` | The same rows for the whole year. The indicators read this file |
 
-### Key Fields
-
-- **uob_prices_sgd.1kg_cast_buy** - UOB 1kg cast bar buy price (SGD)
-- **uob_prices_sgd.1kg_cast_sell** - UOB 1kg cast bar sell price (SGD)
-- **gold_spot_usd_per_oz.average** - Average spot price from TradingView & CNBC (USD/oz)
-- **usd_sgd_rate.average** - Average USD/SGD from CNBC & Yahoo
-- **calculated.spot_price_sgd_per_kg** - Spot price in SGD per kilogram
-- **calculated.uob_1kg_premium_sgd** - Premium over spot for UOB 1kg bar
-- **calculated.uob_spread_sgd** - Buy/sell spread for UOB bar
-
-## Use with OpenClaw
-
-In your Telegram chat with OpenClaw:
+Raw URLs:
 
 ```
-What's the current UOB gold price?
+https://raw.githubusercontent.com/BBJcaptain/keju2/main/gold_prices.json
+https://raw.githubusercontent.com/BBJcaptain/keju2/main/data/2026-12.csv
+https://raw.githubusercontent.com/BBJcaptain/keju2/main/data/2026.csv
 ```
 
-OpenClaw will fetch from:
-```
-https://raw.githubusercontent.com/YOUR_USERNAME/uob-gold-prices/main/gold_prices.json
-```
+### CSV columns (86)
+
+| Group | Columns |
+|---|---|
+| Time | `timestamp` (UTC) |
+| UOB bars | `uob_100g_buy`, `uob_100g_sell`, `uob_1kg_buy`, `uob_1kg_sell` |
+| Spot gold | `gold_spot_usd_avg`, `gold_spot_cnbc`, `gold_spot_goldprice_org`, `gold_cross_validated` |
+| USD/SGD | `usdsgd_avg`, `usdsgd_exchangerate_api`, `usdsgd_frankfurter`, `forex_cross_validated` |
+| Calculated | `spot_sgd_per_gram`, `spot_sgd_per_kg`, `uob_1kg_premium_sgd`, `uob_1kg_premium_pct`, `uob_spread_sgd`, `uob_spread_pct`, `spot_stale` |
+| UOB GSA | `uob_gsa_sell` (Bank Sells, you buy), `uob_gsa_buy` (Bank Buys, you sell), `uob_gsa_spread_pct` |
+| 24 hour range | `spot_24h_*`, `uob_1kg_24h_*`, `uob_gsa_24h_*` (open, high, low, range) |
+| Bollinger | `spot_bb_upper`, `spot_bb_mid`, `spot_bb_lower`, `spot_bb_width_pct` |
+| Averages | `spot_sma_20`, `spot_sma_50`, `spot_sma_200`, `spot_ema_12`, `spot_ema_20`, `spot_ema_26`, `spot_ema_50`, `spot_ema_100`, `spot_ema_osc` |
+| Rate of change | `spot_roc_24h`, `spot_roc_7d`, `spot_roc_21`, `spot_roc_63` |
+| Trend score | `timid_c1_price_gt_ema100`, `timid_c2_ema50_gt_ema100`, `timid_c3_ema20_gt_sma20`, `timid_c4_roc21_positive`, `timid_c5_roc21_gt_roc63`, `timid_score`, `timid_zone` |
+| Gold in other currencies | `xau_eur`, `xau_gbp`, `xau_jpy`, `xau_aud`, `xau_cad`, `xau_chf`, `xau_cny`, `xau_inr`, `xau_hkd`, `xau_sgd` |
+| Markets | `xag_usd`, `vix`, `dxy`, `spx`, `wti_oil`, `btc_usd`, `xpt_usd` |
+| Yields | `ust_3m`, `ust_10y`, `ust_30y` |
+| CFTC COT | `cot_date`, `cot_noncomm_long`, `cot_noncomm_short`, `cot_noncomm_net`, `cot_comm_long`, `cot_comm_short`, `cot_comm_net` |
+
+Prices in SGD are per gram for GSA and for the SGD spot columns, per bar for the 100 g and 1 kg columns.
+
+## Technical indicators and the time base
+
+**Change of 8 Dec 2026 (branch `indicator-daily-bars`).** Before this change the indicators counted CSV rows. Because the scraper cadence drifted, EMA100 covered about 25 hours in June but 6 to 7 days at December's pace, so the trend score meant different things in different months.
+
+Now every indicator uses one close per UTC trading day, Monday to Friday. The last value seen on a day is that day's close. Weekends are dropped because the spot feed is frozen or thin. The price being fetched in the current run closes today's bar, so the indicators are not one run behind. This is done in `_trading_day_closes()` and `compute_technical_indicators(annual_csv_file, current_spot)`.
+
+| Indicator | Period |
+|---|---|
+| EMA 20, 50, 100 and SMA 20, 50, 200 | trading days |
+| Bollinger bands | 20 daily bars, 2 standard deviations |
+| ROC 21 and ROC 63 | trading days |
+| ROC 24h and ROC 7d | calendar time, measured from the live price |
+
+**Stored history is not rewritten.** Rows written before the change keep their old row based values. Only rows from the first scrape after the merge onwards use daily bars. Compare history across that line with care.
+
+### Trend score (Keju approximation of Weldon's TIMID)
+
+Gregory Weldon, *Gold Trading Boot Camp* (2007), describes a TIMID index that combines weekly and daily input (pp.255 to 257). The book does not publish the formula. The five tests below, the 0 to 5 score and the zone names are **Keju's design**, not Weldon's.
+
+| Test | Column | Yes when |
+|---|---|---|
+| C1 | `timid_c1_price_gt_ema100` | price above EMA100 |
+| C2 | `timid_c2_ema50_gt_ema100` | EMA50 above EMA100 |
+| C3 | `timid_c3_ema20_gt_sma20` | EMA20 above SMA20 |
+| C4 | `timid_c4_roc21_positive` | ROC21 above zero |
+| C5 | `timid_c5_roc21_gt_roc63` | ROC21 above ROC63 |
+
+Score is the number of yes answers. Zones: 0 to 1 `NO_TREND`, 2 `EMERGING`, 3 to 4 `DOMINANT`, 5 `EXTENDED`. A score of 5 is read as a reason to hold less, not more, following Weldon's point that exposure should be smallest when a trend is overextended (p.257).
+
+## Using the data
+
+- **Dashboard** (`weldon-dashboard`, keju.eurocontrail.com): reads `data/2026.csv` and `gold_prices.json` from the raw URLs above.
+- **GSA Desk** (`keju.eurocontrail.com/gsa.html`): reads the newest monthly CSV.
+- **GSA monitor** (private `gsa-monitor.yml`): checks out this repository's `data/` folder read only.
+- **Other tools**: any client can fetch the raw URLs. No authentication is needed.
+
+Raw GitHub files can lag the commit by a few minutes because of caching, so a dashboard can show an older row than the one just committed.
+
+## Setup, if you recreate it
+
+1. Create the repository, public.
+2. Put `fetch_gold_prices.py` in the root and the four workflow files in `.github/workflows/`.
+3. Settings, Actions, General: set workflow permissions to read and write.
+4. Run one workflow by hand from the Actions tab and check that `gold_prices.json` and `data/` appear.
+
+Dependencies installed by the workflows: `requests`, `beautifulsoup4`, `yfinance`, on Python 3.11.
 
 ## Troubleshooting
 
-**GitHub Actions not running?**
-- Check Settings > Actions is enabled
-- Check workflow file is in `.github/workflows/` folder
-- Check "Read and write permissions" is enabled
-
-**Data not updating?**
-- Check Actions tab for failed workflows
-- Click on failed workflow to see error logs
-- UOB prices may fail if website structure changes
-
-**Need to test immediately?**
-- Go to Actions tab
-- Click "Fetch Gold Prices"
-- Click "Run workflow"
-
-## Update Frequency
-
-- Runs every 10 minutes automatically
-- Manual trigger available via GitHub Actions
-- Free tier: 2,000 minutes/month (plenty for this use case)
+- **Data not updating:** open the Actions tab and read the failed run. UOB selector or JSON changes are the usual cause. Remember that skipped schedules are normal on GitHub.
+- **Stale row:** compare `timestamp` with the clock. If older than 2 hours during UOB hours, trade on the UOB screen, not on this data.
+- **Cross validation false:** fewer than two sources answered in that run. Treat the row as single source.
+- **Weekend rows:** the market is closed, `spot_stale` normally turns true after a few runs and the daily indicators ignore Saturday and Sunday.
 
 ## Notes
 
-- GitHub Actions runners are NOT blocked by UOB (unlike Hetzner VPS)
-- Data is publicly accessible (no authentication needed)
-- Free to run on public repositories
-- Perfect for OpenClaw integration
+- GitHub Actions runners are not blocked by UOB, unlike some VPS ranges.
+- UOB GSA online trading hours are Monday to Friday 08:00 to 23:00 Singapore time, excluding public holidays.
+- Prices are information only. Check the quote on the UOB screen before you trade.
+
+## Change log
+
+| Date | Change |
+|---|---|
+| 8 Dec 2026 | Indicators computed on daily bars, live price closes today's bar, ROC 24h and 7d use the live price. TIMID wording corrected: Keju approximation, not Weldon's index. README rewritten and checked against the code |
