@@ -132,6 +132,19 @@ Dependencies installed by the workflows: `requests`, `beautifulsoup4`, `yfinance
 - **Cross validation false:** fewer than two sources answered in that run. Treat the row as single source.
 - **Weekend rows:** the market is closed, `spot_stale` normally turns true after a few runs and the daily indicators ignore Saturday and Sunday.
 
+## Security notes
+
+- The repository is public by design. It contains market prices only. No credentials, holdings or personal data belong here. GitHub secret scanning and push protection should stay enabled in the repository settings.
+- The scraper reads public web pages and APIs and treats every response as untrusted. Spot prices outside 1,000 to 10,000 US dollars are rejected before they can enter an indicator. Consumers must validate rows too: the GSA Desk rejects UOB quotes where Bank Buys is not below Bank Sells, the spread is over 10%, or the quote is more than 20% away from spot.
+- Workflows use `GITHUB_TOKEN` with write access to contents so they can commit data. Third party actions in these workflows are referenced by version tag, not by commit SHA, and `pip install` is not pinned or locked. These are known gaps (see Open items).
+- To report a vulnerability, open a private security advisory on this repository (Security tab, Report a vulnerability) or contact the owner through eurocontrail.com. Do not post details in a public issue.
+
+### Open items
+
+- Pin the actions in the four scraper workflows to commit SHAs and add Dependabot for them.
+- Pin `requests`, `beautifulsoup4` and `yfinance` with a lockfile and add dependency scanning.
+- No SBOM is produced for this repository.
+
 ## Notes
 
 - GitHub Actions runners are not blocked by UOB, unlike some VPS ranges.
@@ -142,4 +155,5 @@ Dependencies installed by the workflows: `requests`, `beautifulsoup4`, `yfinance
 
 | Date | Change |
 |---|---|
+| 8 Dec 2026 | Input check on the live spot before it closes today's bar. Security notes added |
 | 8 Dec 2026 | Indicators computed on daily bars, live price closes today's bar, ROC 24h and 7d use the live price. TIMID wording corrected: Keju approximation, not Weldon's index. README rewritten and checked against the code |

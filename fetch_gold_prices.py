@@ -791,7 +791,7 @@ def main():
 
     # --- [6/9] Technical Indicators ---
     print("\n[6/9] Computing technical indicators from CSV history...")
-    _live_spot = [g['price'] for g in (gold_a, gold_b) if g.get('success') and g.get('price')]
+    _live_spot = [g['price'] for g in (gold_a, gold_b) if g.get('success') and g.get('price') and 1000 < g['price'] < 10000]  # input check: a bad scrape must not close today's bar
     current_spot = sum(_live_spot) / len(_live_spot) if _live_spot else None
     ta = compute_technical_indicators(annual_csv_file, current_spot=current_spot)
     if ta:
