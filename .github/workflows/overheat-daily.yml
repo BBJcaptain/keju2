@@ -7,6 +7,10 @@ on:
     - cron: '40 22 * * 1-5'
     - cron: '10 6 * * 1-5'
   workflow_dispatch:
+  push:
+    # Test trigger for the branch only. Delete this block when the workflow reaches main.
+    branches: [overheat-lamps]
+    paths: ['scripts/overheat.py', '.github/workflows/overheat-daily.yml']
 
 concurrency:
   group: keju-scraper
