@@ -256,20 +256,35 @@ def fmt(t):
 
 
 # ----------------------------------------------------------------------------------------------- strategy overlay
-def overlay(df, lamps):
-    """Halve exposure when two or more lamps are on. Charge the spread on the traded fraction. Next day execution."""
+def _stats(x):
+    eq = (1 + x).cumprod()
+    yrs = len(x) / 252
+    cagr = eq.iloc[-1] ** (1 / yrs) - 1
+    dd = (eq / eq.cummax() - 1).min()
+    sh = x.mean() / x.std() * math.sqrt(252) if x.std() > 0 else np.nan
+    return cagr, dd, sh
+
+
+def overlay(df, target):
+    """Run an exposure rule. `target` is the wanted exposure at each close (1.0 fully invested). It takes effect next day.
+    A GSA round trip costs the spread once, so each unit of exposure sold or bought pays half the spread."""
     r = df["p"].pct_change().fillna(0)
-    expo = pd.Series(np.where(lamps >= 2, 0.5, 1.0), index=df.index).shift(1).fillna(1.0)
+    expo = target.shift(1).fillna(1.0)
     traded = expo.diff().abs().fillna(0)
-    strat = expo * r - traded * SPREAD
-    def stats(x):
-        eq = (1 + x).cumprod()
-        yrs = len(x) / 252
-        cagr = eq.iloc[-1] ** (1 / yrs) - 1
-        dd = (eq / eq.cummax() - 1).min()
-        sh = x.mean() / x.std() * math.sqrt(252) if x.std() > 0 else np.nan
-        return cagr, dd, sh
-    return stats(r), stats(strat), int((traded > 0).sum()), float((lamps >= 2).mean())
+    strat = expo * r - traded * SPREAD / 2
+    return _stats(strat), int((traded > 0).sum()), float((expo < 1).mean())
+
+
+def sticky(target, band=0.25, every=5):
+    """Hysteresis: only move the held exposure when the wanted exposure differs by at least `band`, checked every
+    `every` trading days. Fewer trades, which matters when each round trip costs 1.73 percent."""
+    out = []
+    cur = 1.0
+    for i, t in enumerate(target.values):
+        if i % every == 0 and abs(t - cur) >= band:
+            cur = t
+        out.append(cur)
+    return pd.Series(out, index=target.index)
 
 
 def main():
@@ -315,41 +330,56 @@ def main():
             out.append(f"| {r['signal']} | {fmt(r['pooled'])} | {fmt(r['2004-2012'])} | {fmt(r['2013-2019'])} | "
                        f"{fmt(r['2020-now'])} | {'YES' if r['promoted'] else 'no'} |")
 
-    # lamps
-    lamp1 = (df["bsadf"] > cv).astype(int)
-    lamp2 = (trailing_pct(df["roc63"]) >= 0.90).astype(int)
-    lamp3 = (trailing_pct(df["volratio"]) >= 0.90).astype(int)
-    lamps = lamp1 + lamp2 + lamp3
-    df["lamps"] = lamps
-    out.append("\n## The three lamp rule\n")
-    out.append("Lamp 1 explosive test above the simulated critical value, lamp 2 the 63 day run up in its own top "
-               "decile over the trailing five years, lamp 3 the volatility ratio in its own top decile.\n")
-    out.append("| Lamps on | Days | Share of days | Worst close 5 percent or lower | 8 percent or lower | Lower than spread after 21 days |")
-    out.append("|---|---|---|---|---|---|")
+    # lamps. Set A is the literature set, set B swaps the run up for the VIX, chosen AFTER the table above was seen,
+    # so it is not a clean out of sample result. The live forward test, logged daily, is the clean one.
+    L1 = (df["bsadf"] > cv).astype(int)
+    L2 = (trailing_pct(df["roc63"]) >= 0.90).astype(int)
+    L3 = (trailing_pct(df["volratio"]) >= 0.90).astype(int)
+    L4 = (trailing_pct(df["vix_lvl"]) >= 0.90).astype(int)
+    sets = {"A: explosive test, 63 day run up, volatility ratio": L1 + L2 + L3,
+            "B: explosive test, volatility ratio, VIX": L1 + L3 + L4}
     valid = worst.notna()
-    for k in range(4):
-        m = (lamps == k) & valid
-        n = int(m.sum())
-        if n < 20:
-            out.append(f"| {k} | {n} | {n / valid.sum():.1%} | too few | too few | too few |")
-        else:
-            out.append(f"| {k} | {n} | {n / valid.sum():.1%} | {ev5[m].mean():.1%} | {ev8[m].mean():.1%} | "
-                       f"{evspread[m & fwd.notna()].mean():.1%} |")
-    a = block_boot_auc(lamps, ev5.where(valid))
-    out.append(f"\nAUC of the lamp count for a 5 percent drawdown: {fmt(a)}.\n")
+    for nm, lamps in sets.items():
+        out.append(f"\n## Lamp set {nm}\n")
+        out.append("Each lamp is on when it is above its simulated critical value (explosive test) or in its own top "
+                   "decile over the trailing five years (the rest).\n")
+        out.append("| Lamps on | Days | Share | Worst close 5 percent or lower | 8 percent or lower | Mean 21 day return | Lower than spread after 21 days |")
+        out.append("|---|---|---|---|---|---|---|")
+        for k in range(4):
+            m = (lamps == k) & valid
+            n = int(m.sum())
+            if n < 20:
+                out.append(f"| {k} | {n} | {n / valid.sum():.1%} | too few | too few | too few | too few |")
+            else:
+                out.append(f"| {k} | {n} | {n / valid.sum():.1%} | {ev5[m].mean():.1%} | {ev8[m].mean():.1%} | "
+                           f"{fwd[m & fwd.notna()].mean():+.2%} | {evspread[m & fwd.notna()].mean():.1%} |")
+        for en, a0, b0 in ERAS:
+            sub = df.loc[a0:b0].index
+            res = block_boot_auc(lamps.loc[sub], ev5.where(valid).loc[sub])
+            out.append(f"\nAUC of the lamp count, 5 percent drawdown, {en}: {fmt(res)}")
+        out.append(f"\nAUC pooled: {fmt(block_boot_auc(lamps, ev5.where(valid)))}\n")
 
-    full, strat, switches, shr = overlay(df, lamps)
-    out.append("\n## Does it pay? Halve exposure when two or more lamps are on\n")
-    out.append("| | CAGR | Worst drawdown | Sharpe |")
-    out.append("|---|---|---|---|")
-    out.append(f"| Stay fully invested | {full[0]:.1%} | {full[1]:.1%} | {full[2]:.2f} |")
-    out.append(f"| Halve on two or more lamps, after 1.73 percent costs | {strat[0]:.1%} | {strat[1]:.1%} | {strat[2]:.2f} |")
-    out.append(f"\nExposure changes: {switches}. Share of days with two or more lamps on: {shr:.1%}.\n")
+    out.append("\n## Does acting on it pay? Costs: half the 1.73 percent spread on every unit of exposure bought or sold\n")
+    out.append("| Rule | CAGR | Worst drawdown | Sharpe | Exposure changes | Days below full exposure |")
+    out.append("|---|---|---|---|---|---|")
+    full = _stats(df["p"].pct_change().fillna(0))
+    out.append(f"| Stay fully invested | {full[0]:.1%} | {full[1]:.1%} | {full[2]:.2f} | 0 | 0% |")
+    rules = {}
+    for nm, lamps in sets.items():
+        rules[f"Halve when 2 or more lamps on, set {nm[0]}"] = pd.Series(np.where(lamps >= 2, 0.5, 1.0), index=df.index)
+    rules["Halve when the VIX is in its top decile"] = pd.Series(np.where(L4 == 1, 0.5, 1.0), index=df.index)
+    vt = (0.15 / df["vol21"]).clip(0.5, 1.0).fillna(1.0)
+    rules["Volatility target 15 percent, floor 0.5, moves of 0.25 or more, weekly check"] = sticky(vt)
+    for nm, tg in rules.items():
+        st, sw, below = overlay(df, tg)
+        out.append(f"| {nm} | {st[0]:.1%} | {st[1]:.1%} | {st[2]:.2f} | {sw} | {below:.1%} |")
+    lamps = sets["B: explosive test, volatility ratio, VIX"]
+    df["lamps"] = lamps
 
     # recent state
     last = df.iloc[-1]
     out.append("\n## State on the last day of data\n")
-    out.append(f"Date {df.index[-1].date()}. Lamps on: {int(last['lamps'])} of 3. BSADF {last['bsadf']:.2f} against "
+    out.append(f"Date {df.index[-1].date()}. Lamps on (set B): {int(last['lamps'])} of 3. BSADF {last['bsadf']:.2f} against "
                f"{cv:.2f}. 63 day run up {last['roc63']:.1%}, 250 day {last['roc250']:.1%}. "
                f"Volatility ratio {last['volratio']:.2f}.\n")
     text = "\n".join(out)
