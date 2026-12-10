@@ -1,0 +1,15 @@
+{
+ "updated_utc": "2026-12-10T07:39:17Z",
+ "last_row_utc": "2026-12-10T07:39:16.609260+00:00",
+ "last_reason": "UOB price changed",
+ "sampler_started_utc": "2026-12-10T07:39:10Z",
+ "cycles_this_run": 1,
+ "kept_this_run": 1,
+ "dropped_unchanged_this_run": 0,
+ "failed_this_run": 0,
+ "every_min": 5.0,
+ "heartbeat_min": 30,
+ "uob_ok": true,
+ "gold_cross_validated": "True",
+ "forex_cross_validated": "True"
+}
