@@ -148,6 +148,21 @@ class SamplerTest(unittest.TestCase):
         self.assertEqual(open(os.path.join(self.repo, "history_2027.json")).read().count("x" * 50), 1)
         self.assertEqual(json.load(open(os.path.join(self.repo, "data", "health.json")))["history_file"], "history_2027.json")
 
+    def test_daily_job_runs_every_six_hours_and_commits_its_file(self):
+        cmd = "python3 -c \"import time;open('data/overheat.json','w').write('{\\\"t\\\": %s}' % time.time())\""
+        s = self.sampler([{}] * 5, minutes=45, daily=cmd)
+        s.run()
+        self.assertEqual(sum("daily job:" in l and "exit" not in l for l in self.log), 1, "once in 45 minutes")
+        files = sh("git", "ls-tree", "-r", "--name-only", "origin/main", cwd=self.repo).split()
+        self.assertIn("data/overheat.json", files)
+        n = len(sh("git", "log", "--oneline", "origin/main", "--", "data/overheat.json", cwd=self.repo).splitlines())
+        self.assertEqual(n, 1)
+
+    def test_daily_job_failure_does_not_stop_the_loop(self):
+        s = self.sampler([{"uob_gsa_sell": 162.0}] * 2, minutes=15, daily="exit 3")
+        s.run()
+        self.assertEqual(s.stats["kept"], 1)
+
     def test_stops_after_repeated_failures(self):
         s = self.sampler([RuntimeError("x")] * 8, minutes=300, push=False)
         self.assertEqual(s.run(), 1)

@@ -31,6 +31,10 @@ The history is kept alive. `history_<year>.json` holds the raw collector record 
 
 Only kept rows are written, so the file grows with rows kept, not with cycles run. For planning: the 2026 file holds 12,275 records in 13.9 MB, about 1.1 KB a record. At 100 kept rows a day a full year is roughly 40 MB, at the 144 a day ceiling about 60 MB. GitHub warns above 50 MB and refuses above 100 MB. `data/health.json` reports `history_mb`, so the growth is visible. If a year gets near 50 MB, the clean answer is to split by half year, not to drop data.
 
+## The overheat lamps ride along
+
+`data/overheat.json` (the lamp data, see OVERHEAT.md) used to depend on two cron entries a day, which GitHub mostly drops. Left like that, the lamp card would show "old" most days. The sampler now runs `scripts/overheat.py` itself every 6 hours and commits `data/overheat.json` if it changed. A failed lamp run is logged and never stops the sampling loop. The old `overheat-daily.yml` stays as a second chance.
+
 ## Health
 
 Each kept row also writes `data/health.json`: when the row was written, why it was kept, how many cycles this run has made, kept, dropped as unchanged, and failed, and whether the UOB and cross validation checks were fine. A dashboard can read it to say how alive the collector is. It carries no holdings, stops or capital.

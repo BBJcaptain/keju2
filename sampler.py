@@ -103,12 +103,13 @@ def decide(prev, new, heartbeat_min=HEARTBEAT_MIN):
 
 class Sampler:
     def __init__(self, fetch, every_min, minutes, handoff=None, push=True, repo=".", log=print, sleep=time.sleep, clock=now_utc,
-                 heartbeat_min=HEARTBEAT_MIN):
+                 heartbeat_min=HEARTBEAT_MIN, daily=None, daily_file="data/overheat.json", daily_hours=6):
         self.fetch, self.every, self.minutes, self.handoff, self.push = fetch, every_min, minutes, handoff, push
         self.repo, self.log, self.sleep, self.clock, self.heartbeat_min = repo, log, sleep, clock, heartbeat_min
         self.started = clock()
         self.stats = dict(cycles=0, kept=0, dropped=0, failed=0, last_reason="", last_kept_utc=None, consecutive_failures=0)
         self.handed_off = False
+        self.daily, self.daily_file, self.daily_hours, self.last_daily = daily, daily_file, daily_hours, None
 
     # ---- paths
     def csv_paths(self):
@@ -167,6 +168,33 @@ class Sampler:
         shutil.rmtree(bak, ignore_errors=True)
         self.log(f"  {'kept' if keep else 'dropped'}: {reason}")
 
+    # ---- the once in a while job (overheat lamps). The cron entry of its own workflow gets dropped most of the time.
+    def run_daily(self):
+        if not self.daily:
+            return
+        now = self.clock()
+        if self.last_daily and (now - self.last_daily) < timedelta(hours=self.daily_hours):
+            return
+        self.last_daily = now
+        self.log(f"  daily job: {self.daily}")
+        try:
+            r = subprocess.run(self.daily, shell=True, cwd=self.repo, capture_output=True, text=True, timeout=600)   # command comes from the workflow file
+            self.log(f"  daily job exit {r.returncode}: {(r.stdout + r.stderr).strip()[-200:]}")
+        except Exception as e:
+            self.log(f"  daily job failed: {type(e).__name__}")
+            return
+        if self.push and os.path.exists(os.path.join(self.repo, self.daily_file)):
+            self.git("add", "--", self.daily_file)
+            if self.git("diff", "--staged", "--quiet", check=False).returncode != 0:
+                self.git("commit", "-q", "-m", f"Update {os.path.basename(self.daily_file)} - {now:%Y-%m-%d %H:%M} UTC")
+                for attempt in range(4):
+                    if self.git("pull", "--rebase", "--autostash", "-q", "origin", self.branch(), check=False).returncode == 0 \
+                       and self.git("push", "-q", "origin", f"HEAD:{self.branch()}", check=False).returncode == 0:
+                        return
+                    self.git("rebase", "--abort", check=False)
+                    time.sleep(2 * (attempt + 1))
+                self.log("  daily job: push failed, the next cycle tries again")
+
     # ---- health and git
     def write_health(self, new):
         up = self.clock()
@@ -221,6 +249,7 @@ class Sampler:
             except RuntimeError as e:                    # a push that will not go through: stop, the watchdog restarts us
                 self.log(f"stopping: {e}")
                 return 1
+            self.run_daily()
             if self.stats["consecutive_failures"] >= MAX_CONSECUTIVE_FAILURES:
                 self.log(f"stopping: {MAX_CONSECUTIVE_FAILURES} failed cycles in a row")
                 return 1
@@ -246,12 +275,14 @@ def main(argv=None):
     ap.add_argument("--every", type=float, default=10, help="minutes between samples")
     ap.add_argument("--heartbeat", type=float, default=HEARTBEAT_MIN, help="keep a row at least this often, minutes")
     ap.add_argument("--handoff", help="shell command that starts the next run, called about 5 minutes before the end")
+    ap.add_argument("--daily", help="shell command run at most every --daily-hours hours (overheat lamps), its file is committed if changed")
+    ap.add_argument("--daily-hours", type=float, default=6)
     ap.add_argument("--no-push", action="store_true", help="test mode: keep and drop rows but do not commit or push")
     a = ap.parse_args(argv)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     fgp = importlib.import_module("fetch_gold_prices")
     return Sampler(fgp.main, a.every, a.minutes, a.handoff, push=not a.no_push, repo=os.path.dirname(os.path.abspath(__file__)),
-                   heartbeat_min=a.heartbeat).run()
+                   heartbeat_min=a.heartbeat, daily=a.daily, daily_hours=a.daily_hours).run()
 
 
 if __name__ == "__main__":
