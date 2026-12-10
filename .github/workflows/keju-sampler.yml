@@ -1,0 +1,72 @@
+name: Keju Sampler
+
+# One long job samples every 10 minutes for about 5.5 hours, then starts its own successor.
+# GitHub drops most scheduled triggers (measured 10 Dec 2026: 11 rows a day against 96 scheduled),
+# so the cron entry below is only a watchdog that restarts the chain if it ever breaks.
+# Design and rollback: docs/SAMPLER.md
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'How long this run lasts (GitHub allows 360 at most)'
+        default: '330'
+      every:
+        description: 'Minutes between samples'
+        default: '10'
+  # TEMPORARY, for testing on the branch only. Remove before merging to main.
+  push:
+    branches: [sampler]
+    paths: [sampler.py, fetch_gold_prices.py, .github/workflows/keju-sampler.yml]
+
+# One run at a time. A run that starts while another is going waits as the successor.
+# A newer waiting run replaces an older waiting run, so there is never more than one successor.
+concurrency:
+  group: keju-sampler
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+      GH_TOKEN: ${{ github.token }}
+      MINUTES: ${{ github.event_name == 'push' && '16' || inputs.minutes || '330' }}
+      EVERY: ${{ github.event_name == 'push' && '5' || inputs.every || '10' }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 20
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: pip
+        cache-dependency-path: .github/workflows/keju-sampler.yml
+
+    - name: Install dependencies
+      run: pip install requests beautifulsoup4 yfinance
+
+    - name: Self test
+      run: python -I -m unittest discover -s tests
+
+    - name: Git identity
+      run: |
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git config user.name "github-actions[bot]"
+
+    - name: Sample
+      run: |
+        HANDOFF=""
+        # Dispatch only works for a workflow that exists on the default branch, so test runs on a branch do not hand over.
+        if [ "${GITHUB_REF_NAME}" = "${{ github.event.repository.default_branch }}" ]; then
+          HANDOFF="gh workflow run keju-sampler.yml --ref ${GITHUB_REF_NAME}"
+        fi
+        python sampler.py --minutes "${MINUTES}" --every "${EVERY}" ${HANDOFF:+--handoff "$HANDOFF"}

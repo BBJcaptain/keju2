@@ -1,6 +1,6 @@
 # UOB Gold Prices Tracker
 
-Automatically fetches UOB gold prices, spot gold prices from multiple sources, and USD/SGD exchange rates every 10 minutes using GitHub Actions.
+Automatically fetches UOB gold prices, spot gold prices from multiple sources, and USD/SGD exchange rates every 10 minutes using one long GitHub Actions job that restarts itself (see docs/SAMPLER.md).
 
 ## Data Sources
 
@@ -135,7 +135,7 @@ https://raw.githubusercontent.com/YOUR_USERNAME/uob-gold-prices/main/gold_prices
 
 ## Update Frequency
 
-- Runs every 10 minutes automatically
+- Samples every 10 minutes (long running job, see docs/SAMPLER.md), keeps a row on a UOB change, a 0.05 percent spot move or a 30 minute heartbeat
 - Manual trigger available via GitHub Actions
 - Free tier: 2,000 minutes/month (plenty for this use case)
 
