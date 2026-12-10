@@ -1,17 +1,17 @@
 {
- "updated_utc": "2026-12-10T21:32:06Z",
- "last_row_utc": "2026-12-10T21:32:05.969458+00:00",
+ "updated_utc": "2026-12-10T21:51:56Z",
+ "last_row_utc": "2026-12-10T21:51:56.018523+00:00",
  "last_reason": "spot moved",
  "sampler_started_utc": "2026-12-10T21:21:51Z",
- "cycles_this_run": 2,
- "kept_this_run": 1,
- "dropped_unchanged_this_run": 1,
+ "cycles_this_run": 4,
+ "kept_this_run": 2,
+ "dropped_unchanged_this_run": 2,
  "failed_this_run": 0,
  "every_min": 10.0,
  "heartbeat_min": 30,
  "uob_ok": true,
  "gold_cross_validated": "True",
- "forex_cross_validated": "False",
+ "forex_cross_validated": "True",
  "history_file": "history_2026.json",
  "history_mb": 14.0
 }
