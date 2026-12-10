@@ -41,6 +41,11 @@ NO_DATA = 'No Data'
 # XAUUSD=X is an OTC forex pair that continues updating on weekends.
 STALE_CONSEC_RUNS = 2  # flag stale after this many unchanged consecutive runs
 
+# Indicator time base. Weldon's TIMID (Gold Trading Boot Camp, 2007, pp.255 to 257) works on daily and weekly input: the 21 and 63 period
+# ROC are one and three trading months, and EMA100 is about twenty trading weeks. Indicators are
+# therefore computed on one close per UTC trading day (Mon to Fri), never on raw scraper rows,
+# so they no longer drift when the scraper cadence changes (15 minutes in June, 97 in December).
+
 # Currencies for multi-currency gold pricing (per troy oz in local currency)
 GOLD_CURRENCIES = ['EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'CNY', 'INR', 'HKD', 'SGD']
 
@@ -364,14 +369,40 @@ def _load_price_history(annual_csv_file):
     return spot_series, uob_series, gsa_series
 
 
-def compute_technical_indicators(annual_csv_file):
+def _trading_day_closes(series, current=None, now=None):
+    """Collapse (timestamp, value) rows into one close per UTC trading day (Mon to Fri).
+
+    The close of a day is the last value seen that day. Saturday and Sunday are dropped, because the
+    spot feed is frozen or thin at weekends. If `current` is given (the reading being fetched right
+    now) it becomes the close of today's bar, so the indicators include the newest price instead of
+    lagging one scraper run behind. Returns a list of floats, oldest first.
+    """
+    closes = {}
+    for ts, v in series:
+        if v is None:
+            continue
+        d = ts.astimezone(timezone.utc).date()
+        if d.weekday() >= 5:
+            continue
+        closes[d] = v
+    if current is not None:
+        now = now or datetime.now(timezone.utc)
+        if now.weekday() < 5:
+            closes[now.date()] = current
+    return [closes[d] for d in sorted(closes)]
+
+
+def compute_technical_indicators(annual_csv_file, current_spot=None):
     """Compute 24H OHLR, Bollinger bands, moving averages, EMA oscillator, ROC, and TIMID Score.
 
     All indicators derive from gold_spot_usd_avg in the existing annual CSV.
-    Period units are raw CSV rows (~15-minute intervals each).
+    Period units are daily bars: one close per UTC trading day (see _trading_day_closes), so EMA20,
+    EMA50, EMA100, SMA20/50/200, Bollinger 20 and ROC21/63 are measured in trading days whatever the
+    scraper cadence. `current_spot` is the reading being fetched now and closes today's bar.
 
-    TIMID = Trend Identification & Momentum Indicator Derivative (Weldon, 2007, ch.34).
-    Five binary components scored 0/1; sum gives 0-5. Zone: 0-1 NO_TREND,
+    TIMID here is a Keju approximation. Weldon's own index is proprietary and is not published in the book
+    (Gold Trading Boot Camp, 2007, pp.255 to 257). The five yes or no components and the zone names below
+    are Keju's design, not Weldon's. Sum of the components gives 0-5. Zone: 0-1 NO_TREND,
     2 EMERGING, 3-4 DOMINANT, 5 EXTENDED. Score 5 is a warning to reduce, not add.
     """
     result = {}
@@ -404,8 +435,12 @@ def compute_technical_indicators(annual_csv_file):
     result.update(_24h_ohlr(uob_series,  'uob_1kg'))
     result.update(_24h_ohlr(gsa_series,  'uob_gsa'))
 
-    spot_vals = [v for _, v in spot_series]
+    spot_vals = _trading_day_closes(spot_series, current_spot, now)
     n = len(spot_vals)
+    if n < 2:
+        print("  Not enough daily bars for technical indicators")
+        return result
+    live = current_spot if current_spot else spot_series[-1][1]
 
     def _ema(values, period):
         if len(values) < period:
@@ -450,7 +485,7 @@ def compute_technical_indicators(annual_csv_file):
         'spot_ema_osc': ema_osc if ema_osc is not None else '',
     })
 
-    # ---- Bollinger Bands (20-period, 2 standard deviations) ----
+    # ---- Bollinger Bands (20 daily bars, 2 standard deviations) ----
     if n >= 20 and sma20 is not None:
         bb_std   = statistics.stdev(spot_vals[-20:])
         bb_upper = round(sma20 + 2 * bb_std, 2)
@@ -475,8 +510,8 @@ def compute_technical_indicators(annual_csv_file):
     cur    = spot_vals[-1]
     at_24h = next(((ts, v) for ts, v in spot_series if ts >= cutoff_24h), None)
     at_7d  = next(((ts, v) for ts, v in spot_series if ts >= cutoff_7d),  None)
-    roc_24h = round((cur - at_24h[1]) / at_24h[1] * 100, 4) if at_24h and at_24h[1] else None
-    roc_7d  = round((cur - at_7d[1])  / at_7d[1]  * 100, 4) if at_7d  and at_7d[1]  else None
+    roc_24h = round((live - at_24h[1]) / at_24h[1] * 100, 4) if at_24h and at_24h[1] else None
+    roc_7d  = round((live - at_7d[1])  / at_7d[1]  * 100, 4) if at_7d  and at_7d[1]  else None
 
     result.update({
         'spot_roc_24h': roc_24h if roc_24h is not None else '',
@@ -756,7 +791,9 @@ def main():
 
     # --- [6/9] Technical Indicators ---
     print("\n[6/9] Computing technical indicators from CSV history...")
-    ta = compute_technical_indicators(annual_csv_file)
+    _live_spot = [g['price'] for g in (gold_a, gold_b) if g.get('success') and g.get('price') and 1000 < g['price'] < 10000]  # input check: a bad scrape must not close today's bar
+    current_spot = sum(_live_spot) / len(_live_spot) if _live_spot else None
+    ta = compute_technical_indicators(annual_csv_file, current_spot=current_spot)
     if ta:
         print(f"  {len(ta)} indicator values computed")
     else:
