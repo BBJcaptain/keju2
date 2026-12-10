@@ -1,0 +1,36 @@
+name: Research long run (branch research-longrun only)
+
+# One off research job. Downloads public market history, tests bubble and overextension signals and prints a report.
+# Writes nothing to the repository. The result is in the job log and in the uploaded artifact.
+on:
+  push:
+    branches: [research-longrun]
+    paths:
+      - 'research/**'
+      - '.github/workflows/research-longrun.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  longrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: python -m pip install --upgrade pip && pip install numpy pandas requests yfinance
+      - name: Run the test
+        run: python research/longrun.py | tee research_log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: longrun-results
+          path: |
+            research/RESULTS.md
+            research/long_history_features.csv.gz
+            research_log.txt
