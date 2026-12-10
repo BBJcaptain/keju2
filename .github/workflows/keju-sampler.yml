@@ -16,10 +16,6 @@ on:
       every:
         description: 'Minutes between samples'
         default: '10'
-  # TEMPORARY, for testing on the branch only. Remove before merging to main.
-  push:
-    branches: [sampler]
-    paths: [sampler.py, fetch_gold_prices.py, scripts/overheat.py, .github/workflows/keju-sampler.yml]
 
 # One run at a time. A run that starts while another is going waits as the successor.
 # A newer waiting run replaces an older waiting run, so there is never more than one successor.
@@ -38,8 +34,8 @@ jobs:
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
       GH_TOKEN: ${{ github.token }}
-      MINUTES: ${{ github.event_name == 'push' && '16' || inputs.minutes || '330' }}
-      EVERY: ${{ github.event_name == 'push' && '5' || inputs.every || '10' }}
+      MINUTES: ${{ inputs.minutes || '330' }}
+      EVERY: ${{ inputs.every || '10' }}
     steps:
     - uses: actions/checkout@v4
       with:
