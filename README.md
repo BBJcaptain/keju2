@@ -145,3 +145,7 @@ https://raw.githubusercontent.com/YOUR_USERNAME/uob-gold-prices/main/gold_prices
 - Data is publicly accessible (no authentication needed)
 - Free to run on public repositories
 - Perfect for OpenClaw integration
+
+## History archive
+
+`history_<year>.json` (for example `history_2026.json`, and `history_2027.json` from 1 January 2027) keeps the raw collector record of every kept row. `data/YYYY-MM.csv` and `data/YYYY.csv` carry the same rows as columns. See docs/SAMPLER.md.

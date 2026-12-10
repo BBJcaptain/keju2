@@ -14,7 +14,9 @@ the last kept row (a heartbeat, so a quiet market still shows the collector aliv
 failed is dropped unless the heartbeat is due. Dropped rows are rolled back: the CSV files, gold_prices.json and
 history_2026.json go back to their state before the cycle.
 
-history_2026.json (13.9 MB, rewritten every run, nothing reads it) is never committed. Run history lives in the CSV files.
+history_<year>.json (the raw collector record of every kept row, with source errors and status) is kept alive: it is committed
+with each kept row and rolled back with the CSVs when a cycle is dropped. The file name carries the UTC year, so 1 January 2027
+starts history_2027.json by itself. Because only kept rows are written, it grows with the rows kept, not with the cycles run.
 
 Writes data/health.json with each kept row so a dashboard can say how alive the collector is.
 Standard library only.
@@ -35,7 +37,6 @@ HEARTBEAT_MIN = 30
 SPOT_MOVE = 0.0005                      # 0.05 percent
 UOB_FIELDS = ("uob_gsa_sell", "uob_gsa_buy", "uob_1kg_sell", "uob_1kg_buy")
 SPOT_FIELD = "gold_spot_usd_avg"
-NEVER_COMMIT = ("history_2026.json",)
 MAX_CONSECUTIVE_FAILURES = 5
 
 
@@ -114,8 +115,11 @@ class Sampler:
         n = self.clock()
         return [os.path.join(self.repo, "data", n.strftime("%Y-%m") + ".csv"), os.path.join(self.repo, "data", n.strftime("%Y") + ".csv")]
 
+    def history_path(self):
+        return os.path.join(self.repo, f"history_{self.clock().strftime('%Y')}.json")
+
     def tracked(self):
-        return self.csv_paths() + [os.path.join(self.repo, "gold_prices.json")] + [os.path.join(self.repo, f) for f in NEVER_COMMIT]
+        return self.csv_paths() + [os.path.join(self.repo, "gold_prices.json"), self.history_path()]
 
     # ---- one cycle
     def cycle(self):
@@ -154,9 +158,6 @@ class Sampler:
         if keep:
             self.stats["kept"] += 1
             self.stats["last_kept_utc"] = new.get("timestamp")
-            for p in self.tracked():                     # history_2026.json goes back, it is never committed
-                if p.endswith(NEVER_COMMIT) and p in saved:
-                    shutil.copy2(saved[p], p)
             self.write_health(new)
             self.commit(reason, new)
         else:
@@ -174,7 +175,9 @@ class Sampler:
                  kept_this_run=self.stats["kept"], dropped_unchanged_this_run=self.stats["dropped"], failed_this_run=self.stats["failed"],
                  every_min=self.every, heartbeat_min=self.heartbeat_min,
                  uob_ok=all(num(new.get(k)) is not None for k in UOB_FIELDS[:2]), gold_cross_validated=new.get("gold_cross_validated"),
-                 forex_cross_validated=new.get("forex_cross_validated"))
+                 forex_cross_validated=new.get("forex_cross_validated"),
+                 history_file=os.path.basename(self.history_path()),
+                 history_mb=round(os.path.getsize(self.history_path()) / 1e6, 1) if os.path.exists(self.history_path()) else None)
         with open(os.path.join(self.repo, "data", "health.json"), "w", encoding="utf-8") as f:
             json.dump(h, f, indent=1)
             f.write("\n")
@@ -185,7 +188,7 @@ class Sampler:
     def commit(self, reason, new):
         if not self.push:
             return
-        files = ["data/health.json", "gold_prices.json"] + [os.path.relpath(p, self.repo) for p in self.csv_paths() if os.path.exists(p)]
+        files = ["data/health.json", "gold_prices.json"] + [os.path.relpath(p, self.repo) for p in self.csv_paths() + [self.history_path()] if os.path.exists(p)]
         self.git("add", "--", *files)
         if self.git("diff", "--staged", "--quiet", check=False).returncode == 0:
             return

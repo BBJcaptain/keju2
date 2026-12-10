@@ -23,16 +23,21 @@ class Fake:
     def __call__(self):
         step = self.script[self.i]; self.i += 1
         if isinstance(step, BaseException):
-            open("history_2026.json", "a").write("partial")
+            open(f"history_{self.clock.now:%Y}.json", "a").write("partial")
             raise step
         row = dict(timestamp=self.clock.now.isoformat(), uob_100g_buy=1, uob_100g_sell=2, uob_1kg_buy=3, uob_1kg_sell=4, gold_spot_usd_avg=3800.0,
                    uob_gsa_sell=158.0, uob_gsa_buy=155.0, gold_cross_validated="True", forex_cross_validated="True")
         row.update(step)
         for p in (f"data/{self.clock.now:%Y-%m}.csv", f"data/{self.clock.now:%Y}.csv"):
+            new_file = not os.path.exists(p)
             with open(p, "a", newline="") as f:
-                csv.DictWriter(f, HDR).writerow(row)
+                w = csv.DictWriter(f, HDR)
+                if new_file:
+                    w.writeheader()
+                w.writerow(row)
         open("gold_prices.json", "w").write(json.dumps(row))
-        open("history_2026.json", "a").write("x" * 50)
+        with open(f"history_{self.clock.now:%Y}.json", "a") as h:
+            h.write("x" * 50)
 
 
 class Clock:
@@ -57,6 +62,7 @@ class SamplerTest(unittest.TestCase):
             with open(os.path.join(self.repo, p), "w", newline="") as f:
                 w = csv.DictWriter(f, HDR); w.writeheader(); w.writerow(base)
         open(os.path.join(self.repo, "history_2026.json"), "w").write("[]")
+        self.start_clock = T0
         open(os.path.join(self.repo, "gold_prices.json"), "w").write("{}")
         sh("git", "add", "-A", cwd=self.repo); sh("git", "commit", "-q", "-m", "init", cwd=self.repo); sh("git", "push", "-q", "origin", "HEAD:main", cwd=self.repo)
         self.clock = Clock(); self.log = []
@@ -99,11 +105,14 @@ class SamplerTest(unittest.TestCase):
         # kept: the GSA change (08:20), the spot move (08:30), then the heartbeat at 09:10 (the 09:00 cycle failed)
         ts = [r["timestamp"][11:16] for r in self.rows()]
         self.assertEqual(ts, ["07:50", "08:20", "08:30", "09:10"], ts)
-        # the failed cycle left no partial history behind and history_2026.json was never committed
-        self.assertEqual(open(os.path.join(self.repo, "history_2026.json")).read().count("partial"), 0)
-        self.assertEqual(sh("git", "show", "origin/main:history_2026.json", cwd=self.repo).strip(), "[]")
+        # the failed cycle left no partial history behind, and the history file is committed with the kept rows only
+        hist = open(os.path.join(self.repo, "history_2026.json")).read()
+        self.assertEqual(hist.count("partial"), 0)
+        self.assertEqual(hist.count("x" * 50), 3, "one history record per kept row")
+        self.assertEqual(sh("git", "show", "origin/main:history_2026.json", cwd=self.repo), hist)
         h = json.load(open(os.path.join(self.repo, "data", "health.json")))
         self.assertEqual(h["kept_this_run"], 3); self.assertTrue(h["uob_ok"]); self.assertEqual(h["every_min"], 10)
+        self.assertEqual(h["history_file"], "history_2026.json")
         remote = sh("git", "log", "--oneline", "origin/main", cwd=self.repo).splitlines()
         self.assertEqual(len(remote), 4, remote)                           # init plus three kept rows
         self.assertEqual(sh("git", "status", "--porcelain", cwd=self.repo).strip().replace("?? ", ""), "", "working tree should be clean")
@@ -127,6 +136,17 @@ class SamplerTest(unittest.TestCase):
         s = self.sampler([{}] * 8, minutes=40, handoff=f"echo ran >> {flag}", push=False)
         s.run()
         self.assertEqual(open(flag).read().count("ran"), 1)
+
+    def test_new_year_starts_a_new_history_file(self):
+        self.clock.now = datetime(2026, 12, 31, 23, 50, tzinfo=timezone.utc)
+        s = self.sampler([{"uob_gsa_sell": 170.0}, {"uob_gsa_sell": 171.0}], minutes=25)
+        s.run()
+        files = sh("git", "ls-tree", "-r", "--name-only", "origin/main", cwd=self.repo).split()
+        self.assertIn("history_2026.json", files); self.assertIn("history_2027.json", files)
+        self.assertIn("data/2027.csv", files)
+        self.assertEqual(open(os.path.join(self.repo, "history_2026.json")).read().count("x" * 50), 1)
+        self.assertEqual(open(os.path.join(self.repo, "history_2027.json")).read().count("x" * 50), 1)
+        self.assertEqual(json.load(open(os.path.join(self.repo, "data", "health.json")))["history_file"], "history_2027.json")
 
     def test_stops_after_repeated_failures(self):
         s = self.sampler([RuntimeError("x")] * 8, minutes=300, push=False)

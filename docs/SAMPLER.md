@@ -25,9 +25,11 @@ Every cycle runs the full collector, but a row is only kept (committed) when it 
 | spot moved 0.05 percent or more since the last kept row | spot moved |
 | 30 minutes passed since the last kept row | heartbeat |
 
-A cycle where the UOB prices failed is dropped unless the heartbeat is due. A dropped cycle is rolled back: the CSV files, `gold_prices.json` and `history_2026.json` return to their state before the cycle, so nothing half written stays behind.
+A cycle where the UOB prices failed is dropped unless the heartbeat is due. A dropped cycle is rolled back: the CSV files, `gold_prices.json` and the history file return to their state before the cycle, so nothing half written stays behind.
 
-`history_2026.json` (13.9 MB, rewritten on every run, read by nothing) is never committed any more. The run history lives in `data/YYYY-MM.csv` and `data/YYYY.csv`. The file stays in the repository as it was, frozen, until the owner decides to delete it.
+The history is kept alive. `history_<year>.json` holds the raw collector record of every kept row (per source prices, errors, status), which is richer than the CSV. It is committed with each kept row and rolled back with the CSV files when a cycle is dropped. The year in the file name is the UTC year, the same key the CSV files use, so on 1 January 2027 the collector starts `history_2027.json` and `data/2027.csv` by itself and `history_2026.json` stays as the closed 2026 archive. A test covers the rollover.
+
+Only kept rows are written, so the file grows with rows kept, not with cycles run. For planning: the 2026 file holds 12,275 records in 13.9 MB, about 1.1 KB a record. At 100 kept rows a day a full year is roughly 40 MB, at the 144 a day ceiling about 60 MB. GitHub warns above 50 MB and refuses above 100 MB. `data/health.json` reports `history_mb`, so the growth is visible. If a year gets near 50 MB, the clean answer is to split by half year, not to drop data.
 
 ## Health
 
