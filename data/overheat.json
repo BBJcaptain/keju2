@@ -1,0 +1,78 @@
+{
+ "asof": "2026-12-10",
+ "gold_sgd_per_gram": 157.99,
+ "lamps_on": 0,
+ "lamps": [
+  {
+   "id": "explosive",
+   "label": "Explosive growth test",
+   "on": false,
+   "value": -0.8,
+   "threshold": 0.56,
+   "words": "Is the climb of the last year faster than a random walk would produce?"
+  },
+  {
+   "id": "runup",
+   "label": "63 day run up",
+   "on": false,
+   "value": -12.1,
+   "rank": 0.039,
+   "unit": "percent",
+   "words": "Is the three month gain in its top decile of the last five years?"
+  },
+  {
+   "id": "volatility",
+   "label": "Volatility regime",
+   "on": false,
+   "value": 1.3,
+   "rank": 0.748,
+   "words": "Is gold moving far more than its own normal?"
+  }
+ ],
+ "stress": {
+  "id": "vix",
+  "label": "Market stress, VIX",
+  "on": false,
+  "value": 20.7,
+  "rank": 0.706,
+  "words": "Is the VIX in its top decile of the last five years? Shown apart from the count."
+ },
+ "updated_utc": "2026-12-10T07:14:52Z",
+ "evidence": {
+  "sample": "gold in SGD per gram, December 2003 to December 2026, 5,786 trading days",
+  "window": "21 trading days",
+  "event": "worst close at least 5 percent below today",
+  "by_lamps_on": [
+   {
+    "lamps": 0,
+    "share_of_days": 84.4,
+    "p_drop_5": 13.8,
+    "p_drop_8": 4.0
+   },
+   {
+    "lamps": 1,
+    "share_of_days": 10.0,
+    "p_drop_5": 23.4,
+    "p_drop_8": 6.4
+   },
+   {
+    "lamps": 2,
+    "share_of_days": 5.1,
+    "p_drop_5": 30.1,
+    "p_drop_8": 11.8
+   },
+   {
+    "lamps": 3,
+    "share_of_days": 0.4,
+    "p_drop_5": 43.5,
+    "p_drop_8": 21.7,
+    "note": "23 days, about one episode"
+   }
+  ],
+  "auc_pooled": "0.56 (90 percent band 0.53 to 0.60)",
+  "pays": "No. Halving exposure on two or more lamps, after the spread, cost 1.7 points of yearly return and did not shrink the worst drawdown (8.9 to 7.2 percent a year, worst drawdown minus 36.0 to minus 39.7 percent).",
+  "old_score": "The previous 0 to 100 bubble score had a pooled AUC of 0.49 and no consistent skill in any era."
+ },
+ "note": "Context only. Tested on 2003 to 2026 gold. Does not tell you to sell, and acting on it did not pay.",
+ "method": "scripts/overheat.py; docs/OVERHEAT.md"
+}
