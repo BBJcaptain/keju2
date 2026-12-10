@@ -33,9 +33,9 @@ Spot and USD/SGD are averaged from the two sources. The `gold_cross_validated` a
 
 ## When it runs
 
-Four workflow files in `.github/workflows/` (`keju-data-scraper-a.yml` to `-d.yml`) each run once an hour, at minutes 07, 22, 37 and 52. Together that is a nominal 15 minute cadence. Each run pulls, runs `fetch_gold_prices.py`, and commits `gold_prices.json`, `history_2026.json` and `data/` if anything changed. Runs can also be started by hand (`workflow_dispatch`).
+From 10 Dec 2026 one long job, `.github/workflows/keju-sampler.yml`, runs `sampler.py`. It samples every 10 minutes for 330 minutes and starts its own successor, because GitHub's scheduler was delivering only about one in nine of the scheduled runs. A cron entry is kept as a watchdog that restarts the chain if it breaks. A sample is kept (committed) only when a UOB price changed, spot moved 0.05 percent or more, or 30 minutes have passed. `data/health.json` says how alive the collector is. Design, limits and rollback: [docs/SAMPLER.md](docs/SAMPLER.md). The four hourly cron workflows it replaces (`keju-data-scraper-a.yml` to `-d.yml`) are removed.
 
-**GitHub's scheduler is not punctual and may skip runs.** Observed spacing between rows was about 15 minutes in June, a median of 67 minutes in November and 97 minutes in December 2026. Always check the `timestamp` of the newest row before trading on it. The GSA Desk treats a row older than 2 hours as too old to trade on.
+**Even so, always check the `timestamp` of the newest row before trading on it.** Before the sampler, observed spacing between rows was about 15 minutes in June, a median of 67 minutes in November and 97 minutes in December 2026. The GSA Desk treats a row older than 2 hours as too old to trade on.
 
 `keju-data-scraper.yml` in the repository root is a stray single line file, not a working workflow. It is not read by GitHub Actions because it is outside `.github/workflows/`.
 
@@ -44,8 +44,9 @@ Four workflow files in `.github/workflows/` (`keju-data-scraper-a.yml` to `-d.ym
 | Path | Content |
 |---|---|
 | `gold_prices.json` | Latest reading only: UOB prices, spot, USD/SGD, calculated premiums and spreads, status and errors |
-| `history_2026.json` | Appended history for 2026 |
-| `data/YYYY-MM.csv` | One CSV per month, one row per scraper run |
+| `history_<year>.json` | Raw collector record of every kept row for that UTC year (`history_2026.json`, and `history_2027.json` from 1 January 2027). Kept alive and committed with each kept row |
+| `data/health.json` | Sampler health: last row, why it was kept, cycles, kept, dropped, failed, history size |
+| `data/YYYY-MM.csv` | One CSV per month, one row per kept sample |
 | `data/YYYY.csv` | The same rows for the whole year. The indicators read this file |
 
 Raw URLs:
@@ -119,9 +120,9 @@ Raw GitHub files can lag the commit by a few minutes because of caching, so a da
 ## Setup, if you recreate it
 
 1. Create the repository, public.
-2. Put `fetch_gold_prices.py` in the root and the four workflow files in `.github/workflows/`.
+2. Put `fetch_gold_prices.py` and `sampler.py` in the root and `keju-sampler.yml` in `.github/workflows/`.
 3. Settings, Actions, General: set workflow permissions to read and write.
-4. Run one workflow by hand from the Actions tab and check that `gold_prices.json` and `data/` appear.
+4. Run Keju Sampler by hand from the Actions tab (Run workflow) and check that `gold_prices.json` and `data/` appear.
 
 Dependencies installed by the workflows: `requests`, `beautifulsoup4`, `yfinance`, on Python 3.11.
 
@@ -136,12 +137,12 @@ Dependencies installed by the workflows: `requests`, `beautifulsoup4`, `yfinance
 
 - The repository is public by design. It contains market prices only. No credentials, holdings or personal data belong here. GitHub secret scanning and push protection should stay enabled in the repository settings.
 - The scraper reads public web pages and APIs and treats every response as untrusted. Spot prices outside 1,000 to 10,000 US dollars are rejected before they can enter an indicator. Consumers must validate rows too: the GSA Desk rejects UOB quotes where Bank Buys is not below Bank Sells, the spread is over 10%, or the quote is more than 20% away from spot.
-- Workflows use `GITHUB_TOKEN` with write access to contents so they can commit data. Third party actions in these workflows are referenced by version tag, not by commit SHA, and `pip install` is not pinned or locked. These are known gaps (see Open items).
+- Workflows use `GITHUB_TOKEN` with write access to contents so they can commit data. Third party actions in the sampler workflow are referenced by version tag, not by commit SHA, and `pip install` is not pinned or locked. These are known gaps (see Open items).
 - To report a vulnerability, open a private security advisory on this repository (Security tab, Report a vulnerability) or contact the owner through eurocontrail.com. Do not post details in a public issue.
 
 ### Open items
 
-- Pin the actions in the four scraper workflows to commit SHAs and add Dependabot for them.
+- Pin the actions in the sampler workflow to commit SHAs and add Dependabot for them.
 - Pin `requests`, `beautifulsoup4` and `yfinance` with a lockfile and add dependency scanning.
 - No SBOM is produced for this repository.
 

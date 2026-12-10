@@ -938,9 +938,9 @@ def main():
     print("\nData saved to gold_prices.json")
 
     # =================================================================
-    # APPEND TO history_2026.json
+    # APPEND TO history_<year>.json (UTC year, the same key as the CSV files, so 2027 starts a new file by itself)
     # =================================================================
-    history_file = 'history_2026.json'
+    history_file = f'history_{year_key}.json'
     try:
         if os.path.exists(history_file):
             with open(history_file, 'r') as f:

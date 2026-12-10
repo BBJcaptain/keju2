@@ -1,0 +1,17 @@
+{
+ "updated_utc": "2026-12-10T09:43:46Z",
+ "last_row_utc": "2026-12-10T09:43:46.104221+00:00",
+ "last_reason": "spot moved",
+ "sampler_started_utc": "2026-12-10T09:38:41Z",
+ "cycles_this_run": 2,
+ "kept_this_run": 2,
+ "dropped_unchanged_this_run": 0,
+ "failed_this_run": 0,
+ "every_min": 5.0,
+ "heartbeat_min": 30,
+ "uob_ok": true,
+ "gold_cross_validated": "True",
+ "forex_cross_validated": "True",
+ "history_file": "history_2026.json",
+ "history_mb": 13.9
+}
