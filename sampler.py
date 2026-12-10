@@ -239,7 +239,21 @@ class Sampler:
         return os.environ.get("GITHUB_REF_NAME") or self.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
 
     # ---- the loop
+    def sync(self):
+        """Start from the branch head. A queued run is checked out at the commit that existed when it was queued, which is
+        behind by the rows the previous run committed in its last minutes. Committing on top of that makes the CSV appends conflict."""
+        if not self.push:
+            return
+        b = self.branch()
+        f = self.git("fetch", "-q", "origin", b, check=False)
+        if f.returncode != 0:
+            self.log(f"  sync: fetch failed: {f.stderr.strip()[:200]}")
+            return
+        r = self.git("reset", "-q", "--hard", "FETCH_HEAD", check=False)
+        self.log(f"  sync: at {self.git('rev-parse', '--short', 'HEAD', check=False).stdout.strip()} ({'ok' if r.returncode == 0 else 'reset failed'})")
+
     def run(self):
+        self.sync()
         end = self.started + timedelta(minutes=self.minutes)
         while True:
             t0 = self.clock()

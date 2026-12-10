@@ -131,6 +131,23 @@ class SamplerTest(unittest.TestCase):
         files = sh("git", "ls-tree", "-r", "--name-only", "origin/main", cwd=self.repo).split()
         self.assertIn("data/overheat.json", files); self.assertIn("data/health.json", files)
 
+    def test_a_stale_checkout_starts_from_the_branch_head(self):
+        """The queued run is checked out behind the branch: the previous run committed rows meanwhile."""
+        other = os.path.join(self.tmp.name, "prev_run")
+        sh("git", "clone", "-q", os.path.join(self.tmp.name, "remote.git"), other)
+        for k, v in (("user.email", "o@o"), ("user.name", "o")):
+            sh("git", "config", k, v, cwd=other)
+        for p in ("data/2026-12.csv", "data/2026.csv"):
+            with open(os.path.join(other, p), "a", newline="") as f:
+                csv.DictWriter(f, HDR).writerow(dict(timestamp="2026-12-10T07:55:00+00:00", uob_gsa_sell=157.0, uob_gsa_buy=154.0, gold_spot_usd_avg=3790.0))
+        sh("git", "commit", "-qam", "previous run row", cwd=other); sh("git", "push", "-q", "origin", "HEAD:main", cwd=other)
+        s = self.sampler([{"uob_gsa_sell": 166.0}], minutes=5)
+        s.run()
+        self.assertEqual(s.stats["kept"], 1)
+        ts = [r["timestamp"][11:16] for r in self.rows()]
+        self.assertEqual(ts, ["07:50", "07:55", "08:00"], ts)
+        self.assertEqual(sh("git", "rev-parse", "HEAD", cwd=self.repo), sh("git", "rev-parse", "origin/main", cwd=self.repo))
+
     def test_handoff_called_once_near_the_end(self):
         flag = os.path.join(self.tmp.name, "handoff.log")
         s = self.sampler([{}] * 8, minutes=40, handoff=f"echo ran >> {flag}", push=False)

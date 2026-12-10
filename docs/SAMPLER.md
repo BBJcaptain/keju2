@@ -15,6 +15,8 @@ GitHub treats a cron entry as a request, not a promise. Measured on 10 Dec 2026 
 - A cron entry (`17,47 * * * *`) is only a watchdog. If the chain ever breaks, the next cron that GitHub does deliver starts a new one. Extra watchdog runs queue behind the live one, and a newer waiting run replaces an older waiting run, so they never pile up.
 - The loop stops (and the watchdog restarts it) after 5 failed cycles in a row, or when a push cannot go through after 4 tries.
 
+A run that waited in the queue is checked out at the commit that existed when it was queued, which is behind by the rows the previous run committed in its last minutes. Committing on top of that makes the CSV appends conflict (seen in the first branch test, 10 Dec 2026). So the sampler starts every run by resetting to the head of its branch (`sync` in `sampler.py`), and a test covers it.
+
 ## What a row is worth
 
 Every cycle runs the full collector, but a row is only kept (committed) when it carries news:
