@@ -1,17 +1,17 @@
 {
- "updated_utc": "2026-12-11T13:03:09Z",
- "last_row_utc": "2026-12-11T13:03:09.046391+00:00",
- "last_reason": "UOB price changed",
+ "updated_utc": "2026-12-11T13:12:59Z",
+ "last_row_utc": "2026-12-11T13:12:58.933644+00:00",
+ "last_reason": "spot moved",
  "sampler_started_utc": "2026-12-11T08:02:53Z",
- "cycles_this_run": 31,
- "kept_this_run": 22,
+ "cycles_this_run": 32,
+ "kept_this_run": 23,
  "dropped_unchanged_this_run": 9,
  "failed_this_run": 0,
  "every_min": 10.0,
  "heartbeat_min": 30,
  "uob_ok": true,
  "gold_cross_validated": "True",
- "forex_cross_validated": "False",
+ "forex_cross_validated": "True",
  "history_file": "history_2026.json",
  "history_mb": 14.0
 }
