@@ -1,0 +1,18 @@
+# Standby collector for keju2. See docs/FALLBACK.md. Copy to /etc/systemd/system/keju-standby.service and edit User and the paths.
+[Unit]
+Description=keju2 standby collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/keju2-standby
+Environment=KEJU_WRITER=pi-standby
+Environment=GITHUB_REF_NAME=main
+ExecStart=/home/pi/keju2-standby/.venv/bin/python sampler.py --minutes 1440 --every 10 --standby-minutes 60 --daily "python scripts/overheat.py; python scripts/quality.py"
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

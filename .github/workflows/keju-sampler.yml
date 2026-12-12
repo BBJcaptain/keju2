@@ -51,6 +51,9 @@ jobs:
       run: pip install requests beautifulsoup4 yfinance numpy pandas
 
     - name: Self test
+      # The schema check is a documentation check (tests.yml runs it on pull requests). It must never stop the live collector.
+      env:
+        KEJU_SKIP_SCHEMA: '1'
       run: python -I -m unittest discover -s tests
 
     - name: Git identity
@@ -65,4 +68,4 @@ jobs:
         if [ "${GITHUB_REF_NAME}" = "${{ github.event.repository.default_branch }}" ]; then
           HANDOFF="gh workflow run keju-sampler.yml --ref ${GITHUB_REF_NAME}"
         fi
-        python sampler.py --minutes "${MINUTES}" --every "${EVERY}" --daily "python scripts/overheat.py" ${HANDOFF:+--handoff "$HANDOFF"}
+        python sampler.py --minutes "${MINUTES}" --every "${EVERY}" --daily "python scripts/overheat.py; python scripts/quality.py" ${HANDOFF:+--handoff "$HANDOFF"}

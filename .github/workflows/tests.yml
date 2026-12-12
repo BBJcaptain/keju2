@@ -1,0 +1,31 @@
+name: Tests
+
+# Full test suite on every pull request that touches code or docs (not on the data commits the sampler makes every few minutes).
+on:
+  pull_request:
+    paths-ignore:
+      - 'data/*.csv'
+      - 'gold_prices.json'
+      - 'history/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 yfinance numpy pandas
+      - name: Run all tests
+        run: python -I -m unittest discover -s tests
+      - name: Schema files are current
+        run: |
+          python scripts/make_schema.py
+          git diff --exit-code data/schema.json docs/DATA-DICTIONARY.md

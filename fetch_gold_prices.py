@@ -67,7 +67,27 @@ def fetch_uob_prices():
         response = requests.get(url, headers=headers, timeout=30)
         response.raise_for_status()
 
-        data = response.json()
+        return parse_uob_payload(response.json())
+
+    except requests.exceptions.RequestException as e:
+        errors.append(f"Network error: {e}")
+    except json.JSONDecodeError as e:
+        errors.append(f"JSON parsing error: {e}")
+    except Exception as e:
+        errors.append(f"Unexpected error: {e}")
+
+    return {
+        'success': False,
+        'error': ' | '.join(errors),
+        'prices': {}
+    }
+
+
+def parse_uob_payload(data):
+    """Pure parser for the UOB gold-silver JSON (no network). Needs both the 100 g Argor bar (ACB) and the 1 kg cast bar (CTB);
+    the GSA quote is optional."""
+    errors = []
+    try:
         argor_data = None
         cast_data = None
         gsa_data = None
@@ -123,10 +143,6 @@ def fetch_uob_prices():
         else:
             errors.append(f"Missing data - Argor found: {argor_data is not None}, Cast found: {cast_data is not None}")
 
-    except requests.exceptions.RequestException as e:
-        errors.append(f"Network error: {e}")
-    except json.JSONDecodeError as e:
-        errors.append(f"JSON parsing error: {e}")
     except Exception as e:
         errors.append(f"Unexpected error: {e}")
 
@@ -147,8 +163,17 @@ def fetch_cnbc_gold():
         url = "https://www.cnbc.com/quotes/XAU="
         response = requests.get(url, headers=HEADERS, timeout=10)
         response.raise_for_status()
+        return parse_cnbc_html(response.content)
 
-        soup = BeautifulSoup(response.content, 'html.parser')
+    except Exception as e:
+        return {'success': False, 'error': str(e), 'price': 0}
+
+
+def parse_cnbc_html(content):
+    """Pure parser for the CNBC quote page (no network). Three tries: the QuoteStrip span, any span whose class says last price,
+    the og:description meta tag. A price outside 1000 to 10000 is rejected."""
+    try:
+        soup = BeautifulSoup(content, 'html.parser')
         price = None
 
         price_elem = soup.find('span', {'class': 'QuoteStrip-lastPrice'})
@@ -191,6 +216,16 @@ def fetch_cnbc_gold():
         return {'success': False, 'error': str(e), 'price': 0}
 
 
+def parse_goldprice_payload(data):
+    """Pure parser for the GoldPrice.org JSON (no network). Returns the success dict, or None when no USD item is in range."""
+    for item in data.get('items', []):
+        if item.get('curr') == 'USD':
+            price = float(item['xauPrice'])
+            if 1000 < price < 10000:
+                return {'success': True, 'price': price, 'source': 'GoldPrice.org'}
+    return None
+
+
 def fetch_goldprice_org():
     """Gold spot source B: GoldPrice.org data API, falling back to yfinance GC=F.
 
@@ -204,13 +239,9 @@ def fetch_goldprice_org():
         headers = {**HEADERS, 'Origin': 'https://goldprice.org', 'Referer': 'https://goldprice.org/'}
         response = requests.get(url, headers=headers, timeout=10)
         response.raise_for_status()
-        data = response.json()
-
-        for item in data.get('items', []):
-            if item.get('curr') == 'USD':
-                price = float(item['xauPrice'])
-                if 1000 < price < 10000:
-                    return {'success': True, 'price': price, 'source': 'GoldPrice.org'}
+        got = parse_goldprice_payload(response.json())
+        if got:
+            return got
 
     except Exception as e:
         print(f"  GoldPrice.org failed ({e}), trying GC=F fallback...")
@@ -242,8 +273,15 @@ def fetch_exchangerate_api_usdsgd():
         url = "https://open.er-api.com/v6/latest/USD"
         response = requests.get(url, headers=HEADERS, timeout=10)
         response.raise_for_status()
-        data = response.json()
+        return parse_exchangerate_payload(response.json())
 
+    except Exception as e:
+        return {'success': False, 'error': str(e), 'rate': 0}
+
+
+def parse_exchangerate_payload(data):
+    """Pure parser for open.er-api.com (no network). SGD must lie between 1 and 2."""
+    try:
         if data.get('result') == 'success':
             rate = float(data['rates']['SGD'])
             if 1.0 < rate < 2.0:
@@ -266,8 +304,15 @@ def fetch_frankfurter_usdsgd():
         url = "https://api.frankfurter.dev/v1/latest?base=USD&symbols=SGD"
         response = requests.get(url, headers=HEADERS, timeout=10)
         response.raise_for_status()
-        data = response.json()
+        return parse_frankfurter_payload(response.json())
 
+    except Exception as e:
+        return {'success': False, 'error': str(e), 'rate': 0}
+
+
+def parse_frankfurter_payload(data):
+    """Pure parser for api.frankfurter.dev (no network). SGD must lie between 1 and 2."""
+    try:
         rate = float(data.get('rates', {}).get('SGD', 0))
 
         if 1.0 < rate < 2.0:
@@ -938,19 +983,15 @@ def main():
     print("\nData saved to gold_prices.json")
 
     # =================================================================
-    # APPEND TO history_<year>.json (UTC year, the same key as the CSV files, so 2027 starts a new file by itself)
+    # APPEND TO history/<YYYY-MM>.jsonl (UTC month, one JSON object per line, append only; the old history_<year>.json was a
+    # 14 MB array rewritten with every kept row)
     # =================================================================
-    history_file = f'history_{year_key}.json'
+    history_file = f"history/{month_key}.jsonl"
     try:
-        if os.path.exists(history_file):
-            with open(history_file, 'r') as f:
-                history = json.load(f)
-        else:
-            history = []
-        history.append(result)
-        with open(history_file, 'w') as f:
-            json.dump(history, f, indent=2)
-        print(f"Data appended to {history_file} ({len(history)} records total)")
+        os.makedirs('history', exist_ok=True)
+        with open(history_file, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(result, separators=(',', ':')) + "\n")
+        print(f"Data appended to {history_file}")
     except Exception as e:
         print(f"Failed to update {history_file}: {e}")
 
