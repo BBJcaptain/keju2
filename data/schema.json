@@ -1,0 +1,613 @@
+{
+ "schema_version": "1.0",
+ "file": "data/<YYYY>.csv, data/<YYYY-MM>.csv",
+ "columns": [
+  {
+   "name": "timestamp",
+   "type": "datetime",
+   "unit": "UTC",
+   "description": "ISO 8601 time the collector finished its run, with microseconds and +00:00.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "uob_100g_buy",
+   "type": "float",
+   "unit": "SGD",
+   "description": "UOB 100 g Argor bar, Bank Buys (UOB pays you). Source: UOB gold-silver JSON, item ACB.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "uob_100g_sell",
+   "type": "float",
+   "unit": "SGD",
+   "description": "UOB 100 g Argor bar, Bank Sells (you pay UOB). UOB.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "uob_1kg_buy",
+   "type": "float",
+   "unit": "SGD",
+   "description": "UOB 1 kg cast bar (CTB), Bank Buys. UOB.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "uob_1kg_sell",
+   "type": "float",
+   "unit": "SGD",
+   "description": "UOB 1 kg cast bar, Bank Sells. UOB.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "gold_spot_usd_avg",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Spot gold: mean of the sources that answered (CNBC, GoldPrice.org, fallback Yahoo GC=F). One source when only one answered, see gold_cross_validated.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "gold_spot_cnbc",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Spot gold from CNBC. Text 'No Data' when the source failed.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "gold_spot_goldprice_org",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Spot gold from GoldPrice.org, or from Yahoo GC=F futures when GoldPrice.org failed. The column name stays the same in both cases.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "gold_cross_validated",
+   "type": "bool",
+   "unit": "",
+   "description": "True when at least two spot sources answered. It does not test that they agree.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "usdsgd_avg",
+   "type": "float",
+   "unit": "SGD per USD",
+   "description": "USD/SGD: mean of ExchangeRate-API and Frankfurter.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "usdsgd_exchangerate_api",
+   "type": "float",
+   "unit": "SGD per USD",
+   "description": "USD/SGD from open.er-api.com.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "usdsgd_frankfurter",
+   "type": "float",
+   "unit": "SGD per USD",
+   "description": "USD/SGD from api.frankfurter.dev (ECB reference rate).",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "forex_cross_validated",
+   "type": "bool",
+   "unit": "",
+   "description": "True when both USD/SGD sources answered.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "spot_sgd_per_gram",
+   "type": "float",
+   "unit": "SGD per gram",
+   "description": "Derived: gold_spot_usd_avg times usdsgd_avg divided by 31.1035.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "spot_sgd_per_kg",
+   "type": "float",
+   "unit": "SGD per kg",
+   "description": "Derived: spot_sgd_per_gram times 1000.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "uob_1kg_premium_sgd",
+   "type": "float",
+   "unit": "SGD",
+   "description": "Derived: uob_1kg_buy minus spot_sgd_per_kg. Positive means UOB's buy price is above spot.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "uob_1kg_premium_pct",
+   "type": "float",
+   "unit": "percent",
+   "description": "Derived: uob_1kg_premium_sgd divided by spot_sgd_per_kg times 100.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "uob_spread_sgd",
+   "type": "float",
+   "unit": "SGD",
+   "description": "Derived: uob_1kg_buy minus uob_1kg_sell. Negative: the Bank Sells price is the higher one.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "uob_spread_pct",
+   "type": "float",
+   "unit": "percent",
+   "description": "Derived: uob_spread_sgd divided by uob_1kg_buy times 100. Negative for the same reason. Not the same sign convention as the GSA spread.",
+   "first_value_utc": "2026-02-19T11:55:55Z"
+  },
+  {
+   "name": "spot_stale",
+   "type": "bool",
+   "unit": "",
+   "description": "True when spot was unchanged (within 0.01 USD) over the last two rows, typical outside market hours.",
+   "first_value_utc": "2026-05-03T05:03:17Z"
+  },
+  {
+   "name": "uob_gsa_sell",
+   "type": "float",
+   "unit": "SGD per gram",
+   "description": "UOB Gold Savings Account, Bank Sells. UOB.",
+   "first_value_utc": "2026-05-15T08:08:17Z"
+  },
+  {
+   "name": "uob_gsa_buy",
+   "type": "float",
+   "unit": "SGD per gram",
+   "description": "UOB Gold Savings Account, Bank Buys. UOB.",
+   "first_value_utc": "2026-05-15T08:08:17Z"
+  },
+  {
+   "name": "uob_gsa_spread_pct",
+   "type": "float",
+   "unit": "percent",
+   "description": "Derived: (uob_gsa_sell minus uob_gsa_buy) divided by uob_gsa_sell times 100. Positive.",
+   "first_value_utc": "2026-05-15T08:08:17Z"
+  },
+  {
+   "name": "spot_24h_open",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived from this file's own rows: first spot value in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_24h_high",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: highest spot in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_24h_low",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: lowest spot in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_24h_range",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: high minus low.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "uob_1kg_24h_open",
+   "type": "float",
+   "unit": "SGD",
+   "description": "Derived: first uob_1kg_sell in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "uob_1kg_24h_high",
+   "type": "float",
+   "unit": "SGD",
+   "description": "Derived: highest uob_1kg_sell in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "uob_1kg_24h_low",
+   "type": "float",
+   "unit": "SGD",
+   "description": "Derived: lowest uob_1kg_sell in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "uob_1kg_24h_range",
+   "type": "float",
+   "unit": "SGD",
+   "description": "Derived: high minus low.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "uob_gsa_24h_open",
+   "type": "float",
+   "unit": "SGD per gram",
+   "description": "Derived: first uob_gsa_sell in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "uob_gsa_24h_high",
+   "type": "float",
+   "unit": "SGD per gram",
+   "description": "Derived: highest uob_gsa_sell in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "uob_gsa_24h_low",
+   "type": "float",
+   "unit": "SGD per gram",
+   "description": "Derived: lowest uob_gsa_sell in the last 24 hours.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "uob_gsa_24h_range",
+   "type": "float",
+   "unit": "SGD per gram",
+   "description": "Derived: high minus low.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_bb_upper",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: Bollinger upper band, 20 daily closes, 2 standard deviations (Keju setting).",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_bb_mid",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: Bollinger middle band, the 20 day simple average.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_bb_lower",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: Bollinger lower band.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_bb_width_pct",
+   "type": "float",
+   "unit": "percent",
+   "description": "Derived: band width as a percent of the middle band.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_sma_20",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: 20 day simple average of daily closes. One close per UTC trading day, Monday to Friday.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_sma_50",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: 50 day simple average.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_sma_200",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: 200 day simple average.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_ema_12",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: 12 day exponential average.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_ema_20",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: 20 day exponential average.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_ema_26",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: 26 day exponential average.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_ema_50",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: 50 day exponential average.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_ema_100",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: 100 day exponential average.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_ema_osc",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "Derived: spot_ema_12 minus spot_ema_26.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_roc_24h",
+   "type": "float",
+   "unit": "percent",
+   "description": "Derived: change of spot against the value 24 hours earlier.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_roc_7d",
+   "type": "float",
+   "unit": "percent",
+   "description": "Derived: change of spot against the value 7 days earlier.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_roc_21",
+   "type": "float",
+   "unit": "percent",
+   "description": "Derived: rate of change over 21 trading days (about one trading month).",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spot_roc_63",
+   "type": "float",
+   "unit": "percent",
+   "description": "Derived: rate of change over 63 trading days (about three trading months).",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "timid_c1_price_gt_ema100",
+   "type": "int 0/1",
+   "unit": "",
+   "description": "Keju's stand in for Weldon's TIMID input 1: spot above EMA100. The book does not publish the exact TIMID formula (Weldon, Gold Trading Boot Camp, 2007, pp. 255 to 257).",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "timid_c2_ema50_gt_ema100",
+   "type": "int 0/1",
+   "unit": "",
+   "description": "TIMID input 2: EMA50 above EMA100.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "timid_c3_ema20_gt_sma20",
+   "type": "int 0/1",
+   "unit": "",
+   "description": "TIMID input 3: EMA20 above SMA20.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "timid_c4_roc21_positive",
+   "type": "int 0/1",
+   "unit": "",
+   "description": "TIMID input 4: 21 day rate of change above zero.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "timid_c5_roc21_gt_roc63",
+   "type": "int 0/1",
+   "unit": "",
+   "description": "TIMID input 5: 21 day rate of change above the 63 day one.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "timid_score",
+   "type": "int 0 to 5",
+   "unit": "",
+   "description": "Derived: sum of the five inputs.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "timid_zone",
+   "type": "string",
+   "unit": "",
+   "description": "Derived: label for the score.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "xau_eur",
+   "type": "float",
+   "unit": "EUR per troy oz",
+   "description": "Derived: spot times the ExchangeRate-API rate for EUR.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_gbp",
+   "type": "float",
+   "unit": "GBP per troy oz",
+   "description": "Derived, as xau_eur, for GBP.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_jpy",
+   "type": "float",
+   "unit": "JPY per troy oz",
+   "description": "Derived, as xau_eur, for JPY.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_aud",
+   "type": "float",
+   "unit": "AUD per troy oz",
+   "description": "Derived, as xau_eur, for AUD.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_cad",
+   "type": "float",
+   "unit": "CAD per troy oz",
+   "description": "Derived, as xau_eur, for CAD.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_chf",
+   "type": "float",
+   "unit": "CHF per troy oz",
+   "description": "Derived, as xau_eur, for CHF.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_cny",
+   "type": "float",
+   "unit": "CNY per troy oz",
+   "description": "Derived, as xau_eur, for CNY.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_inr",
+   "type": "float",
+   "unit": "INR per troy oz",
+   "description": "Derived, as xau_eur, for INR.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_hkd",
+   "type": "float",
+   "unit": "HKD per troy oz",
+   "description": "Derived, as xau_eur, for HKD.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xau_sgd",
+   "type": "float",
+   "unit": "SGD per troy oz",
+   "description": "Derived, as xau_eur, for SGD.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xag_usd",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "COMEX silver futures SI=F, last price from Yahoo Finance (yfinance).",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "vix",
+   "type": "float",
+   "unit": "index points",
+   "description": "CBOE VIX, ^VIX, last price from Yahoo Finance. Not collected before its first value, see data/quality.json.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "dxy",
+   "type": "float",
+   "unit": "index points",
+   "description": "US Dollar Index DX-Y.NYB, Yahoo Finance. Not collected before its first value, see data/quality.json.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "spx",
+   "type": "float",
+   "unit": "index points",
+   "description": "S&P 500 ^GSPC, Yahoo Finance. Not collected before its first value.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "wti_oil",
+   "type": "float",
+   "unit": "USD per barrel",
+   "description": "WTI crude futures CL=F, Yahoo Finance. Not collected before its first value.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "btc_usd",
+   "type": "float",
+   "unit": "USD",
+   "description": "Bitcoin BTC-USD, Yahoo Finance. Not collected before its first value.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "xpt_usd",
+   "type": "float",
+   "unit": "USD per troy oz",
+   "description": "COMEX platinum futures PL=F, Yahoo Finance. Not collected before its first value.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "ust_3m",
+   "type": "float",
+   "unit": "percent",
+   "description": "US 13 week T-bill yield ^IRX, Yahoo Finance.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "ust_10y",
+   "type": "float",
+   "unit": "percent",
+   "description": "US 10 year Treasury yield ^TNX, Yahoo Finance.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "ust_30y",
+   "type": "float",
+   "unit": "percent",
+   "description": "US 30 year Treasury yield ^TYX, Yahoo Finance.",
+   "first_value_utc": "2026-05-15T10:09:05Z"
+  },
+  {
+   "name": "cot_date",
+   "type": "date",
+   "unit": "",
+   "description": "Report date of the CFTC Commitments of Traders row below (weekly, cached between releases).",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "cot_noncomm_long",
+   "type": "int",
+   "unit": "contracts",
+   "description": "CFTC non commercial long positions, COMEX Gold 100 Troy Oz (market code 088691).",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "cot_noncomm_short",
+   "type": "int",
+   "unit": "contracts",
+   "description": "CFTC non commercial short positions.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "cot_noncomm_net",
+   "type": "int",
+   "unit": "contracts",
+   "description": "Derived: long minus short, non commercial.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "cot_comm_long",
+   "type": "int",
+   "unit": "contracts",
+   "description": "CFTC commercial long positions.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "cot_comm_short",
+   "type": "int",
+   "unit": "contracts",
+   "description": "CFTC commercial short positions.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  },
+  {
+   "name": "cot_comm_net",
+   "type": "int",
+   "unit": "contracts",
+   "description": "Derived: long minus short, commercial.",
+   "first_value_utc": "2026-05-15T10:23:51Z"
+  }
+ ],
+ "notes": [
+  "Text 'No Data' replaces a number when a source failed in that run.",
+  "A column added later is empty in older rows. first_value_utc says when each column starts.",
+  "data/compact-<YYYY>.csv holds only the columns the dashboard reads, with the same rows."
+ ]
+}

@@ -25,13 +25,23 @@ Every cycle runs the full collector, but a row is only kept (committed) when it 
 |---|---|
 | a UOB price (GSA or 1 kg bar) changed | UOB price changed |
 | spot moved 0.05 percent or more since the last kept row | spot moved |
-| 30 minutes passed since the last kept row | heartbeat |
+| 30 minutes passed since the last kept row (with 90 seconds of slack) | heartbeat |
 
 A cycle where the UOB prices failed is dropped unless the heartbeat is due. A dropped cycle is rolled back: the CSV files, `gold_prices.json` and the history file return to their state before the cycle, so nothing half written stays behind.
 
-The history is kept alive. `history_<year>.json` holds the raw collector record of every kept row (per source prices, errors, status), which is richer than the CSV. It is committed with each kept row and rolled back with the CSV files when a cycle is dropped. The year in the file name is the UTC year, the same key the CSV files use, so on 1 January 2027 the collector starts `history_2027.json` and `data/2027.csv` by itself and `history_2026.json` stays as the closed 2026 archive. A test covers the rollover.
+The history is kept alive, and since 12 Dec 2026 it is append only. `history/<YYYY-MM>.jsonl` holds the raw collector record of every kept row (per source prices, errors, status), one JSON object per line, richer than the CSV. It is committed with each kept row and rolled back with the CSV files when a cycle is dropped. Before, `history_<year>.json` was one JSON array of 14 MB that was rewritten in full with every kept row, which is the likely reason `.git` grew to 81 MB (I did not measure it file by file). The monthly files stay under about 2.5 MB each and only grow at the end. The first sampler run after the change moves the old file into the monthly files by itself, checks that no record was lost (12,463 of 12,463 in a trial on the real file), and removes the old file in the same commit. `data/health.json` reports `history_file` and `history_mb`. A test covers the move and the month rollover.
 
-Only kept rows are written, so the file grows with rows kept, not with cycles run. For planning: the 2026 file holds 12,275 records in 13.9 MB, about 1.1 KB a record. At 100 kept rows a day a full year is roughly 40 MB, at the 144 a day ceiling about 60 MB. GitHub warns above 50 MB and refuses above 100 MB. `data/health.json` reports `history_mb`, so the growth is visible. If a year gets near 50 MB, the clean answer is to split by half year, not to drop data.
+The existing `.git` history is not rewritten: the old blobs stay in it. Shrinking the clone would need a history rewrite, which is destructive on a public repository and is not done here.
+
+## Timing
+
+- **Fixed grid.** The next sample is the previous tick plus the step, not the end of the last cycle plus the step. A slow cycle no longer shifts everything after it. A cycle that overruns its slot restarts the grid instead of firing a burst.
+- **Heartbeat slack.** The 30 minute heartbeat has 90 seconds of slack: a gap of 28 minutes 30 seconds or more counts as 30 minutes. Before, a cycle that finished a few seconds early missed the heartbeat and the row came one tick later, which is where the 40 minute gaps came from.
+- **Faster after a change.** After a UOB change or a spot move the grid tightens to 5 minutes for 30 minutes, then relaxes to 10. UOB reprices in bursts, so this is where a missed move would hurt. `--fast-every 0` turns it off. It does not make quiet hours denser.
+
+## Dashboard file
+
+`data/compact-<YYYY>.csv` has only the 21 columns the dashboard reads and exactly the rows of `data/<YYYY>.csv`, so the dashboard's arithmetic is unchanged: 2.1 MB against 6.8 MB on the real file. It is appended with each kept row (a small change in git) and rebuilt from the annual file at the start of a run if the row counts differ. The dashboard still has to be pointed at it (separate change in `weldon-dashboard`). raw.githubusercontent.com already compresses in transit, so the gain is mostly parse time and memory, less on the wire than the raw sizes suggest.
 
 ## The overheat lamps ride along
 
@@ -39,15 +49,16 @@ Only kept rows are written, so the file grows with rows kept, not with cycles ru
 
 ## Health
 
-Each kept row also writes `data/health.json`: when the row was written, why it was kept, how many cycles this run has made, kept, dropped as unchanged, and failed, and whether the UOB and cross validation checks were fine. A dashboard can read it to say how alive the collector is. It carries no holdings, stops or capital.
+Each kept row also writes `data/health.json`: the schema version, when the row was written and by whom (`writer`), why it was kept, how many cycles this run has made, kept, dropped as unchanged, and failed, whether the UOB, VIX, DXY and cross validation checks were fine, and whether the fast grid is on. `.github/workflows/health-watch.yml` reads it twice an hour and sends an ntfy push (secret `NTFY_TOPIC`) when the newest write is more than 90 minutes old. A dashboard can read it to say how alive the collector is. It carries no holdings, stops or capital.
 
 ## Limits, said plainly
 
-- Sampling is every 10 minutes. UOB reprices when spot moves; between samples a UOB move can be missed. The heartbeat and change rules only decide which samples are kept, they do not make the sampling denser.
+- Sampling is every 10 minutes, every 5 after a change. A UOB move in a quiet stretch can still be missed, and a move between two 5 minute samples as well. The heartbeat and change rules only decide which samples are kept.
 - Slow sources (correlated assets, treasury yields, CFTC) are still fetched on every cycle. That costs time per cycle, not rows. Caching them for 15 minutes is a later step.
-- `data/2026.csv` (6.7 MB) is still the file the dashboards download on every page load. A compact file for the dashboards is a separate change.
-- GitHub Actions terms: the service is meant for software projects. A job that runs around the clock to collect market data for a personal dashboard is a grey area. A self chaining job is more visible than four cron jobs, so this is the one risk I cannot measure from here. The fallback is to go back to cron (see rollback). Minutes are not the constraint: this repository is public, and standard runners on public repositories are free.
+- GitHub Actions terms: the service is meant for software projects. A job that runs around the clock to collect market data for a personal dashboard is a grey area. A self chaining job is more visible than four cron jobs, so this is the one risk I cannot measure from here. The fallback is the standby collector in [FALLBACK.md](FALLBACK.md), and below that going back to cron (see rollback). Minutes are not the constraint: this repository is public, and standard runners on public repositories are free.
 - If someone pushes to `main` often, the sampler rebases over it. It never force pushes.
+- VIX, DXY and the other Yahoo columns are empty before 15 May 2026 because the collector did not fetch them then. That is not a failure and nothing is filled in. `data/quality.json` lists, per column, where the data starts and every real gap after that (on 12 Dec 2026: one VIX and one DXY row, 8 July 07:02 UTC).
+- The source parsers are tested with synthetic payloads in the shape the code reads, not with recordings of the live services. A service that changes its shape shows up as a run of `No Data` in `data/quality.json` and in the health file, not in the tests.
 
 ## Rollback
 
@@ -55,4 +66,4 @@ Revert the merge commit of the sampler pull request. That removes `keju-sampler.
 
 ## Tests
 
-`python -I -m unittest discover -s tests` (runs offline against a local bare git repository): the keep or drop rule, rollback of dropped rows, rebase over a concurrent commit, handoff called once, stop after repeated failures, a `SystemExit` inside the collector.
+`python -I -m unittest discover -s tests` (offline; the sampler tests run against a local bare git repository): the keep or drop rule, heartbeat slack, the fixed grid, the 5 minute grid after a change, rollback of dropped rows, rebase over a concurrent commit, handoff called once, stop after repeated failures, a `SystemExit` inside the collector, the history move, the compact file, standby takeover; the source parsers and fetchers (`test_sources.py`); the schema table against the CSV header (`test_schema.py`); the alert and the quality file (`test_health_and_quality.py`).

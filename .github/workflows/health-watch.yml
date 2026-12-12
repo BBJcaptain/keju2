@@ -1,0 +1,32 @@
+name: Health Watch
+
+# Second pair of eyes on the collector. Reads data/health.json and, when the newest write is more than 90 minutes old,
+# sends an ntfy push and turns the run red (GitHub then emails the owner). A kept row is written at least every 30 minutes,
+# so 90 minutes of silence means the sampler chain has stopped. GitHub drops some cron runs: this is best effort, and the
+# archive collector in weldon-dashboard checks keju2 independently. Secret: NTFY_TOPIC (optional, Settings > Secrets > Actions).
+
+on:
+  schedule:
+    - cron: '9,39 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: health-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Check health.json
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_SERVER: ${{ vars.NTFY_SERVER }}
+        run: python3 -I scripts/health_watch.py
