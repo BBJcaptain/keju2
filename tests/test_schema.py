@@ -12,6 +12,7 @@ def latest_header():
         return next(csv.reader(f))
 
 
+@unittest.skipIf(os.environ.get("KEJU_SKIP_SCHEMA") == "1", "documentation check: must never stop the live collector, it runs in tests.yml on pull requests")
 class Schema(unittest.TestCase):
     def test_table_matches_the_csv_header_in_order(self):
         self.assertEqual([c[0] for c in M.COLUMNS], latest_header(),

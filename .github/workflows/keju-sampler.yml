@@ -51,6 +51,9 @@ jobs:
       run: pip install requests beautifulsoup4 yfinance numpy pandas
 
     - name: Self test
+      # The schema check is a documentation check (tests.yml runs it on pull requests). It must never stop the live collector.
+      env:
+        KEJU_SKIP_SCHEMA: '1'
       run: python -I -m unittest discover -s tests
 
     - name: Git identity
