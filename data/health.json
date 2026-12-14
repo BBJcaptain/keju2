@@ -1,13 +1,13 @@
 {
  "schema_version": "1.0",
- "updated_utc": "2026-12-14T12:15:38Z",
+ "updated_utc": "2026-12-14T12:25:42Z",
  "writer": "actions-49271689447",
- "last_row_utc": "2026-12-14T12:15:38.174210+00:00",
- "last_reason": "spot moved",
+ "last_row_utc": "2026-12-14T12:25:42.097039+00:00",
+ "last_reason": "UOB price changed",
  "sampler_started_utc": "2026-12-14T11:05:34Z",
- "cycles_this_run": 14,
- "kept_this_run": 7,
- "dropped_unchanged_this_run": 7,
+ "cycles_this_run": 16,
+ "kept_this_run": 8,
+ "dropped_unchanged_this_run": 8,
  "failed_this_run": 0,
  "every_min": 10.0,
  "heartbeat_min": 30,
@@ -18,5 +18,5 @@
  "vix_ok": true,
  "dxy_ok": true,
  "history_file": "history/2026-12.jsonl",
- "history_mb": 0.3
+ "history_mb": 0.4
 }
