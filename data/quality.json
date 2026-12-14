@@ -1,8 +1,8 @@
 {
  "file": "2026.csv",
- "rows": 12532,
+ "rows": 12548,
  "first_row_utc": "2026-02-19T11:55:55Z",
- "last_row_utc": "2026-12-13T18:28:33Z",
+ "last_row_utc": "2026-12-14T00:09:11Z",
  "note": "empty_before_first rows are structural (the column did not exist yet). empty_after_first rows are real gaps. Nothing is filled in.",
  "columns": {
   "uob_100g_buy": {
@@ -542,8 +542,18 @@
   "gold_spot_cnbc": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 140,
+   "empty_after_first": 142,
    "gaps": [
+    {
+     "from_utc": "2026-12-14T00:04:01Z",
+     "to_utc": "2026-12-14T00:04:01Z",
+     "rows": 1
+    },
+    {
+     "from_utc": "2026-12-13T21:29:03Z",
+     "to_utc": "2026-12-13T21:29:03Z",
+     "rows": 1
+    },
     {
      "from_utc": "2026-12-07T22:58:27Z",
      "to_utc": "2026-12-07T22:58:27Z",
@@ -658,16 +668,6 @@
      "from_utc": "2026-08-22T20:31:23Z",
      "to_utc": "2026-08-22T23:11:34Z",
      "rows": 12
-    },
-    {
-     "from_utc": "2026-08-22T19:57:06Z",
-     "to_utc": "2026-08-22T19:57:06Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-22T17:57:46Z",
-     "to_utc": "2026-08-22T17:57:46Z",
-     "rows": 1
     }
    ]
   },
@@ -709,8 +709,18 @@
   "usdsgd_frankfurter": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 209,
+   "empty_after_first": 211,
    "gaps": [
+    {
+     "from_utc": "2026-12-14T00:09:11Z",
+     "to_utc": "2026-12-14T00:09:11Z",
+     "rows": 1
+    },
+    {
+     "from_utc": "2026-12-13T22:29:11Z",
+     "to_utc": "2026-12-13T22:29:11Z",
+     "rows": 1
+    },
     {
      "from_utc": "2026-12-11T13:03:09Z",
      "to_utc": "2026-12-11T13:03:09Z",
@@ -824,16 +834,6 @@
     {
      "from_utc": "2026-08-17T11:00:30Z",
      "to_utc": "2026-08-17T11:00:30Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-17T09:06:45Z",
-     "to_utc": "2026-08-17T09:06:45Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-17T08:06:14Z",
-     "to_utc": "2026-08-17T08:06:14Z",
      "rows": 1
     }
    ]
@@ -2203,5 +2203,5 @@
    "gaps": []
   }
  },
- "generated_utc": "2026-12-13T18:49:04Z"
+ "generated_utc": "2026-12-14T00:14:39Z"
 }
