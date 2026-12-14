@@ -1,47 +1,45 @@
 {
-  "last_updated": "2026-12-14T00:09:11.990922+00:00",
+  "last_updated": "2026-12-14T00:24:39.555381+00:00",
   "uob_prices_sgd": {
-    "100g_cast_buy": 15442.0,
-    "100g_cast_sell": 15824.0,
-    "1kg_cast_buy": 154435.0,
-    "1kg_cast_sell": 157401.0,
-    "gsa_buy": 154.43,
-    "gsa_sell": 157.22
+    "100g_cast_buy": 15472.0,
+    "100g_cast_sell": 15853.0,
+    "1kg_cast_buy": 154731.0,
+    "1kg_cast_sell": 157685.0,
+    "gsa_buy": 154.73,
+    "gsa_sell": 157.5
   },
   "gold_spot_usd_per_oz": {
-    "average": 3743.08,
+    "average": 3741.52,
     "sources": {
-      "cnbc": 3741.79,
-      "yahoo": 3744.37
+      "cnbc": 3741.45,
+      "yahoo": 3741.5851
     },
     "source_count": 2,
     "cross_validated": true
   },
   "usd_sgd_rate": {
-    "average": 1.2965,
+    "average": 1.2963,
     "sources": {
       "exchangerate_api": 1.296539,
-      "frankfurter": "No Data"
+      "frankfurter": 1.2961
     },
-    "source_count": 1,
-    "cross_validated": false
+    "source_count": 2,
+    "cross_validated": true
   },
   "status": {
     "uob_success": true,
     "gold_spot_sources": 2,
-    "forex_sources": 1,
+    "forex_sources": 2,
     "gold_cross_validated": true,
-    "forex_cross_validated": false
+    "forex_cross_validated": true
   },
-  "errors": {
-    "frankfurter": "HTTPSConnectionPool(host='api.frankfurter.dev', port=443): Read timed out. (read timeout=10)"
-  },
+  "errors": {},
   "calculated": {
-    "spot_price_sgd_per_gram": 156.03,
-    "spot_price_sgd_per_kg": 156029.04,
-    "uob_1kg_premium_sgd": -1594.04,
-    "uob_1kg_premium_percent": -1.02,
-    "uob_spread_sgd": -2966.0,
-    "uob_spread_percent": -1.92
+    "spot_price_sgd_per_gram": 155.94,
+    "spot_price_sgd_per_kg": 155937.5,
+    "uob_1kg_premium_sgd": -1206.5,
+    "uob_1kg_premium_percent": -0.77,
+    "uob_spread_sgd": -2954.0,
+    "uob_spread_percent": -1.91
   }
 }
