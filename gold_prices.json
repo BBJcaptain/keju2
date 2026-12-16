@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-16T11:40:11.661789+00:00",
+  "last_updated": "2026-12-16T11:45:02.027815+00:00",
   "uob_prices_sgd": {
     "100g_cast_buy": 15177.0,
     "100g_cast_sell": 15557.0,
@@ -9,38 +9,36 @@
     "gsa_sell": 154.53
   },
   "gold_spot_usd_per_oz": {
-    "average": 3663.86,
+    "average": 3661.38,
     "sources": {
-      "cnbc": 3663.89,
-      "yahoo": 3663.8275
+      "cnbc": 3660.74,
+      "yahoo": 3662.01
     },
     "source_count": 2,
     "cross_validated": true
   },
   "usd_sgd_rate": {
-    "average": 1.3001,
+    "average": 1.3005,
     "sources": {
       "exchangerate_api": 1.300123,
-      "frankfurter": "No Data"
+      "frankfurter": 1.3009
     },
-    "source_count": 1,
-    "cross_validated": false
+    "source_count": 2,
+    "cross_validated": true
   },
   "status": {
     "uob_success": true,
     "gold_spot_sources": 2,
-    "forex_sources": 1,
+    "forex_sources": 2,
     "gold_cross_validated": true,
-    "forex_cross_validated": false
+    "forex_cross_validated": true
   },
-  "errors": {
-    "frankfurter": "HTTPSConnectionPool(host='api.frankfurter.dev', port=443): Read timed out. (read timeout=10)"
-  },
+  "errors": {},
   "calculated": {
-    "spot_price_sgd_per_gram": 153.15,
-    "spot_price_sgd_per_kg": 153148.91,
-    "uob_1kg_premium_sgd": -1362.91,
-    "uob_1kg_premium_percent": -0.89,
+    "spot_price_sgd_per_gram": 153.09,
+    "spot_price_sgd_per_kg": 153090.82,
+    "uob_1kg_premium_sgd": -1304.82,
+    "uob_1kg_premium_percent": -0.85,
     "uob_spread_sgd": -2933.0,
     "uob_spread_percent": -1.93
   }
