@@ -1,8 +1,8 @@
 {
  "file": "2026.csv",
- "rows": 12989,
+ "rows": 13016,
  "first_row_utc": "2026-02-19T11:55:55Z",
- "last_row_utc": "2026-12-16T16:55:33Z",
+ "last_row_utc": "2026-12-16T22:31:03Z",
  "note": "empty_before_first rows are structural (the column did not exist yet). empty_after_first rows are real gaps. Nothing is filled in.",
  "columns": {
   "uob_100g_buy": {
@@ -709,8 +709,13 @@
   "usdsgd_frankfurter": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 220,
+   "empty_after_first": 221,
    "gaps": [
+    {
+     "from_utc": "2026-12-16T22:01:15Z",
+     "to_utc": "2026-12-16T22:01:15Z",
+     "rows": 1
+    },
     {
      "from_utc": "2026-12-16T12:05:42Z",
      "to_utc": "2026-12-16T12:05:42Z",
@@ -829,11 +834,6 @@
     {
      "from_utc": "2026-08-18T04:06:25Z",
      "to_utc": "2026-08-18T04:06:25Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-17T20:32:01Z",
-     "to_utc": "2026-08-17T20:32:01Z",
      "rows": 1
     }
    ]
@@ -2203,5 +2203,5 @@
    "gaps": []
   }
  },
- "generated_utc": "2026-12-16T17:16:08Z"
+ "generated_utc": "2026-12-16T22:36:39Z"
 }
