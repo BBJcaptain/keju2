@@ -1,8 +1,8 @@
 {
  "file": "2026.csv",
- "rows": 12914,
+ "rows": 12952,
  "first_row_utc": "2026-02-19T11:55:55Z",
- "last_row_utc": "2026-12-16T06:25:03Z",
+ "last_row_utc": "2026-12-16T11:50:34Z",
  "note": "empty_before_first rows are structural (the column did not exist yet). empty_after_first rows are real gaps. Nothing is filled in.",
  "columns": {
   "uob_100g_buy": {
@@ -542,8 +542,38 @@
   "gold_spot_cnbc": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 142,
+   "empty_after_first": 150,
    "gaps": [
+    {
+     "from_utc": "2026-12-16T10:15:00Z",
+     "to_utc": "2026-12-16T10:15:00Z",
+     "rows": 1
+    },
+    {
+     "from_utc": "2026-12-16T09:35:04Z",
+     "to_utc": "2026-12-16T09:35:04Z",
+     "rows": 1
+    },
+    {
+     "from_utc": "2026-12-16T09:05:01Z",
+     "to_utc": "2026-12-16T09:10:01Z",
+     "rows": 2
+    },
+    {
+     "from_utc": "2026-12-16T08:35:01Z",
+     "to_utc": "2026-12-16T08:35:01Z",
+     "rows": 1
+    },
+    {
+     "from_utc": "2026-12-16T08:10:01Z",
+     "to_utc": "2026-12-16T08:15:01Z",
+     "rows": 2
+    },
+    {
+     "from_utc": "2026-12-16T07:50:01Z",
+     "to_utc": "2026-12-16T07:50:01Z",
+     "rows": 1
+    },
     {
      "from_utc": "2026-12-14T00:04:01Z",
      "to_utc": "2026-12-14T00:04:01Z",
@@ -638,36 +668,6 @@
      "from_utc": "2026-08-23T07:59:34Z",
      "to_utc": "2026-08-23T07:59:34Z",
      "rows": 1
-    },
-    {
-     "from_utc": "2026-08-23T06:33:29Z",
-     "to_utc": "2026-08-23T06:33:29Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-23T04:51:41Z",
-     "to_utc": "2026-08-23T05:03:52Z",
-     "rows": 2
-    },
-    {
-     "from_utc": "2026-08-23T03:13:49Z",
-     "to_utc": "2026-08-23T03:13:49Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-23T01:57:24Z",
-     "to_utc": "2026-08-23T01:57:24Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-22T23:57:29Z",
-     "to_utc": "2026-08-22T23:57:29Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-22T20:31:23Z",
-     "to_utc": "2026-08-22T23:11:34Z",
-     "rows": 12
     }
    ]
   },
@@ -709,8 +709,18 @@
   "usdsgd_frankfurter": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 217,
+   "empty_after_first": 219,
    "gaps": [
+    {
+     "from_utc": "2026-12-16T11:40:11Z",
+     "to_utc": "2026-12-16T11:40:11Z",
+     "rows": 1
+    },
+    {
+     "from_utc": "2026-12-16T10:05:11Z",
+     "to_utc": "2026-12-16T10:05:11Z",
+     "rows": 1
+    },
     {
      "from_utc": "2026-12-15T06:02:16Z",
      "to_utc": "2026-12-15T06:02:16Z",
@@ -824,16 +834,6 @@
     {
      "from_utc": "2026-08-17T19:06:37Z",
      "to_utc": "2026-08-17T19:06:37Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-17T18:33:40Z",
-     "to_utc": "2026-08-17T18:33:40Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-17T18:00:20Z",
-     "to_utc": "2026-08-17T18:00:20Z",
      "rows": 1
     }
    ]
@@ -2203,5 +2203,5 @@
    "gaps": []
   }
  },
- "generated_utc": "2026-12-16T06:25:08Z"
+ "generated_utc": "2026-12-16T11:50:38Z"
 }
