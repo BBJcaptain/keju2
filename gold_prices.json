@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-16T09:00:02.157644+00:00",
+  "last_updated": "2026-12-16T09:05:01.605679+00:00",
   "uob_prices_sgd": {
     "100g_cast_buy": 15224.0,
     "100g_cast_sell": 15607.0,
@@ -9,13 +9,13 @@
     "gsa_sell": 155.03
   },
   "gold_spot_usd_per_oz": {
-    "average": 3666.53,
+    "average": 3662.31,
     "sources": {
-      "cnbc": 3666.67,
-      "yahoo": 3666.4
+      "cnbc": "No Data",
+      "yahoo": 3662.3097
     },
-    "source_count": 2,
-    "cross_validated": true
+    "source_count": 1,
+    "cross_validated": false
   },
   "usd_sgd_rate": {
     "average": 1.3005,
@@ -28,17 +28,19 @@
   },
   "status": {
     "uob_success": true,
-    "gold_spot_sources": 2,
+    "gold_spot_sources": 1,
     "forex_sources": 2,
-    "gold_cross_validated": true,
+    "gold_cross_validated": false,
     "forex_cross_validated": true
   },
-  "errors": {},
+  "errors": {
+    "cnbc_gold": "404 Client Error: Not Found for url: https://www.cnbc.com/quotes/XAU="
+  },
   "calculated": {
-    "spot_price_sgd_per_gram": 153.31,
-    "spot_price_sgd_per_kg": 153306.57,
-    "uob_1kg_premium_sgd": -1051.57,
-    "uob_1kg_premium_percent": -0.69,
+    "spot_price_sgd_per_gram": 153.13,
+    "spot_price_sgd_per_kg": 153129.9,
+    "uob_1kg_premium_sgd": -874.9,
+    "uob_1kg_premium_percent": -0.57,
     "uob_spread_sgd": -2965.0,
     "uob_spread_percent": -1.95
   }
