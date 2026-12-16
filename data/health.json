@@ -1,12 +1,12 @@
 {
  "schema_version": "1.0",
- "updated_utc": "2026-12-16T20:51:03Z",
+ "updated_utc": "2026-12-16T20:56:05Z",
  "writer": "actions-49856734243",
- "last_row_utc": "2026-12-16T20:51:03.298850+00:00",
+ "last_row_utc": "2026-12-16T20:56:05.001645+00:00",
  "last_reason": "spot moved",
  "sampler_started_utc": "2026-12-16T17:15:59Z",
- "cycles_this_run": 40,
- "kept_this_run": 21,
+ "cycles_this_run": 41,
+ "kept_this_run": 22,
  "dropped_unchanged_this_run": 19,
  "failed_this_run": 0,
  "every_min": 10.0,
@@ -18,5 +18,5 @@
  "vix_ok": true,
  "dxy_ok": true,
  "history_file": "history/2026-12.jsonl",
- "history_mb": 0.6
+ "history_mb": 0.7
 }
