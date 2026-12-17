@@ -1,18 +1,18 @@
 {
-  "last_updated": "2026-12-17T02:31:41.917765+00:00",
+  "last_updated": "2026-12-17T02:36:35.979153+00:00",
   "uob_prices_sgd": {
-    "100g_cast_buy": 15280.0,
-    "100g_cast_sell": 15662.0,
-    "1kg_cast_buy": 152813.0,
-    "1kg_cast_sell": 155779.0,
-    "gsa_buy": 152.81,
-    "gsa_sell": 155.59
+    "100g_cast_buy": 15287.0,
+    "100g_cast_sell": 15670.0,
+    "1kg_cast_buy": 152888.0,
+    "1kg_cast_sell": 155851.0,
+    "gsa_buy": 152.89,
+    "gsa_sell": 155.66
   },
   "gold_spot_usd_per_oz": {
-    "average": 3677.23,
+    "average": 3678.27,
     "sources": {
-      "cnbc": 3677.49,
-      "yahoo": 3676.975
+      "cnbc": 3678.21,
+      "yahoo": 3678.325
     },
     "source_count": 2,
     "cross_validated": true
@@ -35,11 +35,11 @@
   },
   "errors": {},
   "calculated": {
-    "spot_price_sgd_per_gram": 154.05,
-    "spot_price_sgd_per_kg": 154054.09,
-    "uob_1kg_premium_sgd": -1241.09,
-    "uob_1kg_premium_percent": -0.81,
-    "uob_spread_sgd": -2966.0,
+    "spot_price_sgd_per_gram": 154.1,
+    "spot_price_sgd_per_kg": 154097.45,
+    "uob_1kg_premium_sgd": -1209.45,
+    "uob_1kg_premium_percent": -0.78,
+    "uob_spread_sgd": -2963.0,
     "uob_spread_percent": -1.94
   }
 }
