@@ -1,8 +1,8 @@
 {
  "file": "2026.csv",
- "rows": 13451,
+ "rows": 13486,
  "first_row_utc": "2026-02-19T11:55:55Z",
- "last_row_utc": "2026-12-21T05:02:45Z",
+ "last_row_utc": "2026-12-21T10:08:26Z",
  "note": "empty_before_first rows are structural (the column did not exist yet). empty_after_first rows are real gaps. Nothing is filled in.",
  "columns": {
   "uob_100g_buy": {
@@ -2203,5 +2203,5 @@
    "gaps": []
   }
  },
- "generated_utc": "2026-12-21T05:03:28Z"
+ "generated_utc": "2026-12-21T10:29:05Z"
 }
