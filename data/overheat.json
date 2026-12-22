@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-21",
- "gold_sgd_per_gram": 152.08,
+ "gold_sgd_per_gram": 152.1,
  "lamps_on": 0,
  "lamps": [
   {
@@ -34,10 +34,10 @@
   "label": "Market stress, VIX",
   "on": false,
   "value": 17.0,
-  "rank": 0.425,
+  "rank": 0.429,
   "words": "Is the VIX in its top decile of the last five years? Shown apart from the count."
  },
- "updated_utc": "2026-12-21T21:20:37Z",
+ "updated_utc": "2026-12-22T02:46:32Z",
  "evidence": {
   "sample": "gold in SGD per gram, December 2003 to December 2026, 5,786 trading days",
   "window": "21 trading days",
