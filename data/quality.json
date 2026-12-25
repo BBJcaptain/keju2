@@ -1,8 +1,8 @@
 {
  "file": "2026.csv",
- "rows": 13913,
+ "rows": 13924,
  "first_row_utc": "2026-02-19T11:55:55Z",
- "last_row_utc": "2026-12-24T19:23:20Z",
+ "last_row_utc": "2026-12-25T00:53:58Z",
  "note": "empty_before_first rows are structural (the column did not exist yet). empty_after_first rows are real gaps. Nothing is filled in.",
  "columns": {
   "uob_100g_buy": {
@@ -542,8 +542,13 @@
   "gold_spot_cnbc": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 150,
+   "empty_after_first": 151,
    "gaps": [
+    {
+     "from_utc": "2026-12-24T23:54:07Z",
+     "to_utc": "2026-12-24T23:54:07Z",
+     "rows": 1
+    },
     {
      "from_utc": "2026-12-16T10:15:00Z",
      "to_utc": "2026-12-16T10:15:00Z",
@@ -662,11 +667,6 @@
     {
      "from_utc": "2026-08-26T21:30:25Z",
      "to_utc": "2026-08-26T21:30:25Z",
-     "rows": 1
-    },
-    {
-     "from_utc": "2026-08-23T07:59:34Z",
-     "to_utc": "2026-08-23T07:59:34Z",
      "rows": 1
     }
    ]
@@ -2203,5 +2203,5 @@
    "gaps": []
   }
  },
- "generated_utc": "2026-12-24T19:44:03Z"
+ "generated_utc": "2026-12-25T01:04:36Z"
 }
