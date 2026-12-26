@@ -1,19 +1,19 @@
 {
  "file": "2026.csv",
- "rows": 13977,
+ "rows": 13988,
  "first_row_utc": "2026-02-19T11:55:55Z",
- "last_row_utc": "2026-12-26T03:27:06Z",
+ "last_row_utc": "2026-12-26T08:57:41Z",
  "note": "empty_before_first rows are structural (the column did not exist yet). empty_after_first rows are real gaps. Nothing is filled in.",
  "columns": {
   "uob_100g_buy": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 158,
+   "empty_after_first": 169,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -140,12 +140,12 @@
   "uob_100g_sell": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 158,
+   "empty_after_first": 169,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -272,12 +272,12 @@
   "uob_1kg_buy": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 158,
+   "empty_after_first": 169,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -404,12 +404,12 @@
   "uob_1kg_sell": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 158,
+   "empty_after_first": 169,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -859,12 +859,12 @@
   "uob_1kg_premium_sgd": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 158,
+   "empty_after_first": 169,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -991,12 +991,12 @@
   "uob_1kg_premium_pct": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 158,
+   "empty_after_first": 169,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -1123,12 +1123,12 @@
   "uob_spread_sgd": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 158,
+   "empty_after_first": 169,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -1255,12 +1255,12 @@
   "uob_spread_pct": {
    "first_value_utc": "2026-02-19T11:55:55Z",
    "empty_before_first": 0,
-   "empty_after_first": 158,
+   "empty_after_first": 169,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -1393,12 +1393,12 @@
   "uob_gsa_sell": {
    "first_value_utc": "2026-05-15T08:08:17Z",
    "empty_before_first": 2379,
-   "empty_after_first": 144,
+   "empty_after_first": 155,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -1525,12 +1525,12 @@
   "uob_gsa_buy": {
    "first_value_utc": "2026-05-15T08:08:17Z",
    "empty_before_first": 2379,
-   "empty_after_first": 144,
+   "empty_after_first": 155,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -1657,12 +1657,12 @@
   "uob_gsa_spread_pct": {
    "first_value_utc": "2026-05-15T08:08:17Z",
    "empty_before_first": 2379,
-   "empty_after_first": 144,
+   "empty_after_first": 155,
    "gaps": [
     {
      "from_utc": "2026-12-25T01:54:32Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 52
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 63
     },
     {
      "from_utc": "2026-12-24T18:18:26Z",
@@ -1813,96 +1813,96 @@
   "uob_1kg_24h_open": {
    "first_value_utc": "2026-05-15T10:23:51Z",
    "empty_before_first": 2386,
-   "empty_after_first": 5,
+   "empty_after_first": 16,
    "gaps": [
     {
      "from_utc": "2026-12-26T01:27:06Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 5
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 16
     }
    ]
   },
   "uob_1kg_24h_high": {
    "first_value_utc": "2026-05-15T10:23:51Z",
    "empty_before_first": 2386,
-   "empty_after_first": 5,
+   "empty_after_first": 16,
    "gaps": [
     {
      "from_utc": "2026-12-26T01:27:06Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 5
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 16
     }
    ]
   },
   "uob_1kg_24h_low": {
    "first_value_utc": "2026-05-15T10:23:51Z",
    "empty_before_first": 2386,
-   "empty_after_first": 5,
+   "empty_after_first": 16,
    "gaps": [
     {
      "from_utc": "2026-12-26T01:27:06Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 5
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 16
     }
    ]
   },
   "uob_1kg_24h_range": {
    "first_value_utc": "2026-05-15T10:23:51Z",
    "empty_before_first": 2386,
-   "empty_after_first": 5,
+   "empty_after_first": 16,
    "gaps": [
     {
      "from_utc": "2026-12-26T01:27:06Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 5
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 16
     }
    ]
   },
   "uob_gsa_24h_open": {
    "first_value_utc": "2026-05-15T10:23:51Z",
    "empty_before_first": 2386,
-   "empty_after_first": 5,
+   "empty_after_first": 16,
    "gaps": [
     {
      "from_utc": "2026-12-26T01:27:06Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 5
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 16
     }
    ]
   },
   "uob_gsa_24h_high": {
    "first_value_utc": "2026-05-15T10:23:51Z",
    "empty_before_first": 2386,
-   "empty_after_first": 5,
+   "empty_after_first": 16,
    "gaps": [
     {
      "from_utc": "2026-12-26T01:27:06Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 5
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 16
     }
    ]
   },
   "uob_gsa_24h_low": {
    "first_value_utc": "2026-05-15T10:23:51Z",
    "empty_before_first": 2386,
-   "empty_after_first": 5,
+   "empty_after_first": 16,
    "gaps": [
     {
      "from_utc": "2026-12-26T01:27:06Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 5
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 16
     }
    ]
   },
   "uob_gsa_24h_range": {
    "first_value_utc": "2026-05-15T10:23:51Z",
    "empty_before_first": 2386,
-   "empty_after_first": 5,
+   "empty_after_first": 16,
    "gaps": [
     {
      "from_utc": "2026-12-26T01:27:06Z",
-     "to_utc": "2026-12-26T03:27:06Z",
-     "rows": 5
+     "to_utc": "2026-12-26T08:57:41Z",
+     "rows": 16
     }
    ]
   },
@@ -2251,5 +2251,5 @@
    "gaps": []
   }
  },
- "generated_utc": "2026-12-26T03:47:43Z"
+ "generated_utc": "2026-12-26T09:08:18Z"
 }
