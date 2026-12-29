@@ -1,11 +1,11 @@
 {
-  "last_updated": "2026-12-29T10:26:00.939393+00:00",
+  "last_updated": "2026-12-29T10:31:02.414781+00:00",
   "uob_prices_sgd": "No Data",
   "gold_spot_usd_per_oz": {
-    "average": 3603.63,
+    "average": 3600.38,
     "sources": {
-      "cnbc": 3603.26,
-      "yahoo": 3604.0
+      "cnbc": 3600.59,
+      "yahoo": 3600.17
     },
     "source_count": 2,
     "cross_validated": true
@@ -27,10 +27,10 @@
     "forex_cross_validated": true
   },
   "errors": {
-    "uob": "Network error: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+    "uob": "Network error: HTTPSConnectionPool(host='www.uobgroup.com', port=443): Max retries exceeded with url: /wsm/gold-silver (Caused by NewConnectionError(\"HTTPSConnection(host='www.uobgroup.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))"
   },
   "calculated": {
-    "spot_price_sgd_per_gram": 150.75,
-    "spot_price_sgd_per_kg": 150746.52
+    "spot_price_sgd_per_gram": 150.61,
+    "spot_price_sgd_per_kg": 150610.56
   }
 }
