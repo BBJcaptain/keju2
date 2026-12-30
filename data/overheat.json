@@ -1,13 +1,13 @@
 {
- "asof": "2026-12-29",
- "gold_sgd_per_gram": 148.87,
+ "asof": "2026-12-30",
+ "gold_sgd_per_gram": 148.94,
  "lamps_on": 0,
  "lamps": [
   {
    "id": "explosive",
    "label": "Explosive growth test",
    "on": false,
-   "value": -0.44,
+   "value": -0.45,
    "threshold": 0.56,
    "words": "Is the climb of the last year faster than a random walk would produce?"
   },
@@ -15,7 +15,7 @@
    "id": "runup",
    "label": "63 day run up",
    "on": false,
-   "value": -13.3,
+   "value": -13.4,
    "rank": 0.032,
    "unit": "percent",
    "words": "Is the three month gain in its top decile of the last five years?"
@@ -24,8 +24,8 @@
    "id": "volatility",
    "label": "Volatility regime",
    "on": false,
-   "value": 0.92,
-   "rank": 0.336,
+   "value": 0.91,
+   "rank": 0.307,
    "words": "Is gold moving far more than its own normal?"
   }
  ],
@@ -33,11 +33,11 @@
   "id": "vix",
   "label": "Market stress, VIX",
   "on": false,
-  "value": 15.6,
-  "rank": 0.275,
+  "value": 15.7,
+  "rank": 0.288,
   "words": "Is the VIX in its top decile of the last five years? Shown apart from the count."
  },
- "updated_utc": "2026-12-30T04:33:21Z",
+ "updated_utc": "2026-12-30T09:58:53Z",
  "evidence": {
   "sample": "gold in SGD per gram, December 2003 to December 2026, 5,786 trading days",
   "window": "21 trading days",
