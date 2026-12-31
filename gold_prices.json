@@ -1,11 +1,11 @@
 {
-  "last_updated": "2026-12-31T22:52:41.813035+00:00",
+  "last_updated": "2026-12-31T23:22:43.446806+00:00",
   "uob_prices_sgd": "No Data",
   "gold_spot_usd_per_oz": {
     "average": 3577.32,
     "sources": {
       "cnbc": 3577.33,
-      "yahoo": 3577.3
+      "yahoo": 3577.315
     },
     "source_count": 2,
     "cross_validated": true
@@ -31,6 +31,6 @@
   },
   "calculated": {
     "spot_price_sgd_per_gram": 149.83,
-    "spot_price_sgd_per_kg": 149825.25
+    "spot_price_sgd_per_kg": 149825.56
   }
 }
