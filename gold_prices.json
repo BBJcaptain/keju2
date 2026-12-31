@@ -1,11 +1,11 @@
 {
-  "last_updated": "2026-12-31T18:02:12.392032+00:00",
+  "last_updated": "2026-12-31T18:07:12.616407+00:00",
   "uob_prices_sgd": "No Data",
   "gold_spot_usd_per_oz": {
-    "average": 3575.94,
+    "average": 3578.07,
     "sources": {
-      "cnbc": 3575.15,
-      "yahoo": 3576.735
+      "cnbc": 3576.46,
+      "yahoo": 3579.6874
     },
     "source_count": 2,
     "cross_validated": true
@@ -30,7 +30,7 @@
     "uob": "Network error: 403 Client Error: Forbidden for url: https://www.uobgroup.com/wsm/gold-silver"
   },
   "calculated": {
-    "spot_price_sgd_per_gram": 149.77,
-    "spot_price_sgd_per_kg": 149767.76
+    "spot_price_sgd_per_gram": 149.86,
+    "spot_price_sgd_per_kg": 149857.02
   }
 }
