@@ -1,11 +1,11 @@
 {
-  "last_updated": "2026-12-31T01:05:10.741743+00:00",
+  "last_updated": "2026-12-31T01:10:10.146746+00:00",
   "uob_prices_sgd": "No Data",
   "gold_spot_usd_per_oz": {
-    "average": 3510.95,
+    "average": 3515.16,
     "sources": {
-      "cnbc": 3510.78,
-      "yahoo": 3511.115
+      "cnbc": 3515.3,
+      "yahoo": 3515.03
     },
     "source_count": 2,
     "cross_validated": true
@@ -30,7 +30,7 @@
     "uob": "Network error: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
   },
   "calculated": {
-    "spot_price_sgd_per_gram": 146.99,
-    "spot_price_sgd_per_kg": 146994.84
+    "spot_price_sgd_per_gram": 147.17,
+    "spot_price_sgd_per_kg": 147171.42
   }
 }
