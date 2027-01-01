@@ -1,5 +1,5 @@
 {
-  "last_updated": "2027-01-01T11:04:17.297008+00:00",
+  "last_updated": "2027-01-01T11:34:21.200019+00:00",
   "uob_prices_sgd": "No Data",
   "gold_spot_usd_per_oz": {
     "average": 3577.8,
@@ -27,7 +27,7 @@
     "forex_cross_validated": true
   },
   "errors": {
-    "uob": "Network error: 403 Client Error: Forbidden for url: https://www.uobgroup.com/wsm/gold-silver"
+    "uob": "Network error: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
   },
   "calculated": {
     "spot_price_sgd_per_gram": 149.91,
