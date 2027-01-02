@@ -1,13 +1,13 @@
 {
  "schema_version": "1.0",
- "updated_utc": "2027-01-02T13:06:18Z",
- "writer": "actions-53268974675",
- "last_row_utc": "2027-01-02T13:06:18.895047+00:00",
+ "updated_utc": "2027-01-02T13:36:47Z",
+ "writer": "actions-53302586850",
+ "last_row_utc": "2027-01-02T13:36:47.560704+00:00",
  "last_reason": "heartbeat",
- "sampler_started_utc": "2027-01-02T07:56:15Z",
- "cycles_this_run": 32,
- "kept_this_run": 11,
- "dropped_unchanged_this_run": 21,
+ "sampler_started_utc": "2027-01-02T13:16:43Z",
+ "cycles_this_run": 3,
+ "kept_this_run": 1,
+ "dropped_unchanged_this_run": 2,
  "failed_this_run": 0,
  "every_min": 10.0,
  "heartbeat_min": 30,
@@ -18,5 +18,5 @@
  "vix_ok": true,
  "dxy_ok": true,
  "history_file": "history/2027-01.jsonl",
- "history_mb": 0.0
+ "history_mb": 0.1
 }
